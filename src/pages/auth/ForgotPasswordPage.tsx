@@ -1,31 +1,28 @@
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowLeft } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API, { serverMessage } from '@/api/axios';
+import { AuthLayout } from '@/site/AuthLayout';
+import { usePageTitle } from '@/site/usePageTitle';
 
-// LAUNCH-AUDIT H24: both steps used to be a setTimeout. The role comes from the
-// tab picked on Sign in; organiser when opened without one.
+// LAUNCH-AUDIT H24: both steps used to be a setTimeout. The web resets organiser passwords
+// only; players reset theirs in the app.
 export default function ForgotPasswordPage() {
+    usePageTitle('Reset your password · Kria');
     const [isLoading, setIsLoading] = useState(false);
-    const [step, setStep] = useState<1 | 2>(1); // 1: Email, 2: Reset
+    const [step, setStep] = useState<1 | 2>(1);
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate();
-    const role = useSearchParams()[0].get('role') === 'player' ? 'player' : 'organizer';
 
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
     const [newPassword, setNewPassword] = useState('');
 
-    const handleSendOtp = async (e: React.FormEvent) => {
+    const sendCode = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
         try {
-            await API.post(`/${role}/auth/forgot-password`, { email: email.trim() });
+            await API.post('/organizer/auth/forgot-password', { email: email.trim() });
             setStep(2);
         } catch (err) {
             setError(serverMessage(err, "Couldn't send the code. Try again."));
@@ -33,12 +30,12 @@ export default function ForgotPasswordPage() {
         setIsLoading(false);
     };
 
-    const handleResetPassword = async (e: React.FormEvent) => {
+    const resetPassword = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
         try {
-            await API.post(`/${role}/auth/reset-password`, { email: email.trim(), otp: otp.trim(), newPassword });
+            await API.post('/organizer/auth/reset-password', { email: email.trim(), otp: otp.trim(), newPassword });
             navigate('/login');
         } catch (err) {
             setError(serverMessage(err, "Couldn't reset the password. Try again."));
@@ -47,74 +44,32 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-black/95 p-4 py-24 font-montserrat">
-            <Card className="w-full max-w-md border-white/10 bg-black/50 text-white backdrop-blur-md">
-                <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold font-oswald tracking-wide text-primary">Forgot Password</CardTitle>
-                    <CardDescription className="text-gray-400">
-                        {step === 1 ? "Enter your email to receive a reset code" : "Enter the code and your new password"}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {error && <p role="alert" className="mb-4 text-sm text-red-300">{error}</p>}
-                    {step === 1 ? (
-                        <form onSubmit={handleSendOtp} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="email" className="text-white">Email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder="m@example.com"
-                                    required
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-primary"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
-                            </div>
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white" disabled={isLoading}>
-                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                Send Reset Code
-                            </Button>
-                        </form>
-                    ) : (
-                        <form onSubmit={handleResetPassword} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="otp" className="text-white">Enter OTP</Label>
-                                <Input
-                                    id="otp"
-                                    type="text"
-                                    placeholder="123456"
-                                    required
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-primary text-center tracking-widest"
-                                    value={otp}
-                                    onChange={(e) => setOtp(e.target.value)}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="new-password" className="text-white">New Password</Label>
-                                <Input
-                                    id="new-password"
-                                    type="password"
-                                    required
-                                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-primary"
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                />
-                            </div>
-                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white" disabled={isLoading}>
-                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                Reset Password
-                            </Button>
-                        </form>
-                    )}
-                </CardContent>
-                <CardFooter>
-                    <Link to="/login" className="flex items-center text-sm text-gray-400 hover:text-white transition-colors">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Sign In
-                    </Link>
-                </CardFooter>
-            </Card>
-        </div>
+        <AuthLayout>
+            <p className="tag">Organiser account</p>
+            <h1 className="d" style={{ marginBottom: 14 }}>Reset your password.</h1>
+            {step === 1 ? (
+                <form onSubmit={sendCode}>
+                    <p className="muted">We'll email you a 6-digit code.</p>
+                    <label htmlFor="fg-email">Email
+                        <input id="fg-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+                    </label>
+                    <button className="btn pri" type="submit" disabled={isLoading}>{isLoading ? 'Sending' : 'Send code'}</button>
+                </form>
+            ) : (
+                <form onSubmit={resetPassword}>
+                    <p className="muted">Enter the code we sent and choose a new password.</p>
+                    <label htmlFor="fg-code">Code
+                        <input id="fg-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={e => setOtp(e.target.value)} />
+                    </label>
+                    <label htmlFor="fg-pass">New password
+                        <input id="fg-pass" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+                    </label>
+                    <p className="muted">8 or more characters.</p>
+                    <button className="btn pri" type="submit" disabled={isLoading}>{isLoading ? 'Resetting' : 'Reset password'}</button>
+                </form>
+            )}
+            {error && <p className="status" role="alert">{error}</p>}
+            <p><Link className="lnk" to="/login">Back to sign in</Link></p>
+        </AuthLayout>
     );
 }

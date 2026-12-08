@@ -38,10 +38,10 @@ function renderAt(url: string) {
 
 async function throughBothSteps(user: ReturnType<typeof userEvent.setup>) {
     await user.type(screen.getByLabelText('Email'), 'ria@kria.test');
-    await user.click(screen.getByRole('button', { name: 'Send Reset Code' }));
-    await user.type(await screen.findByLabelText('Enter OTP'), '123456');
-    await user.type(screen.getByLabelText('New Password'), 'new-Password-1');
-    await user.click(screen.getByRole('button', { name: 'Reset Password' }));
+    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.type(await screen.findByLabelText('Code'), '123456');
+    await user.type(screen.getByLabelText('New password'), 'new-Password-1');
+    await user.click(screen.getByRole('button', { name: 'Reset password' }));
 }
 
 describe('ForgotPasswordPage', () => {
@@ -54,12 +54,6 @@ describe('ForgotPasswordPage', () => {
             { path: 'organizer/forgot', body: { email: 'ria@kria.test' } },
             { path: 'organizer/reset', body: { email: 'ria@kria.test', otp: '123456', newPassword: 'new-Password-1' } },
         ]);
-    });
-
-    it('resets a player account when sign-in was on the player tab', async () => {
-        const calls = renderAt('/forgot-password?role=player');
-        await throughBothSteps(userEvent.setup());
-        expect(calls.map(c => c.path)).toEqual(['player/forgot', 'player/reset']);
     });
 
     it("shows the server's refusal and stays on the form", async () => {

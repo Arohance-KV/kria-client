@@ -5,15 +5,23 @@ import { http, HttpResponse } from 'msw';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
-import { MotionGlobalConfig } from 'framer-motion';
 import authReducer, { setPassword, verifyOtp } from '@/store/slices/authSlice';
 import { server } from '@/test/server';
 import SignUpPage from './SignUpPage';
 
 const API = 'https://api.kria.club';
 
-// The step transition's cancelled animation rejects under happy-dom.
-MotionGlobalConfig.skipAnimations = true;
+function renderSignUp() {
+    render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
+}
+
+async function fillStepOne(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(screen.getByLabelText('First name'), 'Ria');
+    await user.type(screen.getByLabelText('Last name'), 'Sen');
+    await user.type(screen.getByLabelText('Email'), 'ria@kria.test');
+    await user.type(screen.getByLabelText('Phone'), '9876543210');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+}
 
 // LAUNCH-AUDIT H24: "Resend Code" had no handler.
 describe('SignUpPage', () => {
@@ -23,16 +31,11 @@ describe('SignUpPage', () => {
             http.post(`${API}/organizer/auth/register`, () => HttpResponse.json({ data: { message: 'OTP sent.' } })),
             http.post(`${API}/organizer/auth/resend-otp`, async ({ request }) => { resent.push(await request.json()); return HttpResponse.json({ data: { message: 'OTP sent to email.' } }); }),
         );
-        render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
+        renderSignUp();
         const user = userEvent.setup();
 
-        await user.type(screen.getByLabelText('First Name'), 'Ria');
-        await user.type(screen.getByLabelText('Last Name'), 'Sen');
-        await user.type(screen.getByLabelText('Email'), 'ria@kria.test');
-        await user.type(screen.getByLabelText('Phone Number'), '9876543210');
-        await user.click(screen.getByRole('button', { name: 'Next Step' }));
-
-        await user.click(await screen.findByRole('button', { name: 'Resend Code' }));
+        await fillStepOne(user);
+        await user.click(await screen.findByRole('button', { name: 'Resend code' }));
         expect(await screen.findByText('A new code is on its way.')).toBeInTheDocument();
         expect(resent).toEqual([{ email: 'ria@kria.test' }]);
     });
@@ -51,9 +54,32 @@ describe('SignUpPage', () => {
     });
 
     // The player portal is off for now: the web signs up organizers only, with no role to pick.
-    it('offers no player sign-up', () => {
-        render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
-        expect(screen.getByText('Sign Up as Organizer')).toBeInTheDocument();
-        expect(screen.queryByText(/player/i)).toBeNull();
+    it('signs up organisers only, with no role to pick', () => {
+        renderSignUp();
+        expect(screen.getByRole('heading', { level: 1, name: 'Create your organiser account.' })).toBeInTheDocument();
+        expect(screen.queryByText(/as a player|player account/i)).toBeNull();
+    });
+
+    it("walks the three steps and stops when the passwords don't match", async () => {
+        server.use(
+            http.post(`${API}/organizer/auth/register`, () => HttpResponse.json({ data: { message: 'OTP sent.' } })),
+            http.post(`${API}/organizer/auth/verify-otp`, () => HttpResponse.json({ data: { status: 'otp_verified', setupToken: 's' } })),
+        );
+        renderSignUp();
+        const user = userEvent.setup();
+        expect(screen.getByText('Organiser account · step 1 of 3')).toBeInTheDocument();
+
+        await fillStepOne(user);
+        expect(await screen.findByText('Organiser account · step 2 of 3')).toBeInTheDocument();
+        expect(screen.getByText('We sent a 6-digit code to ria@kria.test.')).toBeInTheDocument();
+        await user.type(screen.getByLabelText('Code'), '123456');
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+        expect(await screen.findByText('Organiser account · step 3 of 3')).toBeInTheDocument();
+        await user.type(screen.getByLabelText('Password'), 'Passw0rd1');
+        await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd2');
+        await user.click(screen.getByRole('button', { name: 'Create account' }));
+        // msw's onUnhandledRequest: 'error' fails the test if set-password is called.
+        expect(screen.getByRole('alert')).toHaveTextContent("Passwords don't match.");
     });
 });
