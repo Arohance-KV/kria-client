@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,11 +8,6 @@ import DeleteAccountPage from './DeleteAccountPage';
 
 // LAUNCH-AUDIT B7: Play needs a web page where a player can delete their
 // account without the app. The page signs in by emailed code and deletes.
-
-// Site chrome only; the flow under test doesn't touch it.
-vi.mock('@/components/Navbar', () => ({ default: () => null }));
-vi.mock('@/components/HoverFooter', () => ({ default: () => null }));
-vi.mock('@/components/SmoothScroll', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 
 const API = 'https://api.kria.club';
 const calls: { path: string; body?: unknown; auth?: string | null }[] = [];
@@ -37,8 +32,8 @@ function handlers(verify: () => Response = () => HttpResponse.json({ data: { dat
 const renderIt = () => render(<MemoryRouter><DeleteAccountPage /></MemoryRouter>);
 
 async function throughCode(user: ReturnType<typeof userEvent.setup>) {
-    await user.type(screen.getByLabelText('Email'), '  Asha@Example.com ');
-    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.type(screen.getByLabelText('Email on your player account'), '  Asha@Example.com ');
+    await user.click(screen.getByRole('button', { name: 'Send me a code' }));
     await user.type(await screen.findByLabelText('Code'), '123456');
     await user.click(screen.getByRole('button', { name: 'Delete my account' }));
 }
