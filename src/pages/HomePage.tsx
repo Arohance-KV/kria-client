@@ -6,6 +6,9 @@ import { Marquee } from '@/site/home/Marquee';
 import { Journey } from '@/site/home/Journey';
 import { Sports } from '@/site/home/Sports';
 import { Organisers } from '@/site/home/Organisers';
+import { BigScreen } from '@/site/home/BigScreen';
+import { Formats } from '@/site/home/Formats';
+import { Doors } from '@/site/Doors';
 
 const HomePage: React.FC = () => {
     usePageTitle('Kria: play, rank up, and run tournaments');
@@ -17,6 +20,9 @@ const HomePage: React.FC = () => {
             <Journey />
             <Sports />
             <Organisers />
+            <BigScreen />
+            <Formats />
+            <Doors />
         </SiteLayout>
     );
 };
