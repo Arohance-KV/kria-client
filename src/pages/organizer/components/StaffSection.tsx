@@ -83,7 +83,7 @@ const StaffSection = ({ tournamentId, staffIds = [] }: StaffSectionProps) => {
     return (
         <div className="space-y-6">
             <PageHead title="Staff" actions={addButton}
-                desc="People who help run this tournament. Staff can manage everything except payments, staff and deleting the tournament." />
+                desc="People who help run this tournament. Staff can manage everything except payments, staff, and editing or deleting the tournament." />
 
             <section aria-label="Assigned staff" className={cn(PANEL, 'overflow-hidden')}>
                 {staffIds.length === 0 ? (

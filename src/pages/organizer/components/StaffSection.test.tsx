@@ -114,4 +114,10 @@ describe('StaffSection', () => {
         expect(screen.queryByRole('button', { name: /Add staff/ })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Remove Ananya Rao' })).not.toBeInTheDocument();
     });
+
+    // The server keeps editing the tournament for its organiser too (PUT /tournaments/:id is organiser-only).
+    it('says what staff cannot do', () => {
+        setup([]);
+        expect(screen.getByText(/Staff can manage everything except payments, staff, and editing or deleting the tournament\./)).toBeInTheDocument();
+    });
 });
