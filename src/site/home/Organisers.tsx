@@ -41,7 +41,7 @@ export function Organisers() {
                     <div className="dash" role="img" aria-label="Organiser dashboard showing a live player auction: current bid 14,500 rupees and four team purses">
                         <div className="dside">{SIDE.map(s => <span key={s} className={s === 'Auction' ? 'on' : undefined}>{s}</span>)}</div>
                         <div className="dmain">
-                            <div className="row"><div><b style={{ fontSize: 20 }}>Men's open · Auction</b><p className="muted">Lot 14 of 48 · venue screen connected</p></div><span className="pill or"><i />Live</span></div>
+                            <div className="row"><div><b style={{ fontSize: 20 }}>Men's open · Auction</b><p className="muted">Lot 14 of 48</p></div><span className="pill or"><i />Live</span></div>
                             <div className="dgrid">
                                 <div className="card">
                                     <div className="row" style={{ justifyContent: 'flex-start', gap: 12 }}><span className="av">VK</span><div><b>Vikram K.</b><p className="muted">Base ₹2,000 · all-rounder</p></div></div>

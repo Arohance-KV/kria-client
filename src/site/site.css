@@ -385,3 +385,5 @@ html:has(.site){scroll-padding-top:80px}
 .site button.lnk{background:none;padding:0 0 2px;font:600 16px Archivo,sans-serif;cursor:pointer}
 .site .btn{cursor:pointer}
 .site .btn:disabled{opacity:.6;cursor:default}
+.site .nav:focus-within{transform:none}
+@media (prefers-reduced-motion: reduce){.site *,.site *::before,.site *::after{transition:none!important}}

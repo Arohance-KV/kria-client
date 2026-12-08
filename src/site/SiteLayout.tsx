@@ -16,7 +16,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     // `/#organisers` from another page, a fresh load, or a click while already on the page.
     // Runs after the page's sections mount and after App's ScrollToTop.
     useEffect(() => {
-        const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+        const el = hash && document.getElementById(hash.slice(1));
         if (!el) return;
         const lenis = getAppLenis();
         if (lenis) {

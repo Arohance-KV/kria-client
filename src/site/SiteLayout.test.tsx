@@ -37,3 +37,9 @@ it('has Lenis measure the new page before scrolling to the hash', () => {
     render(<MemoryRouter initialEntries={['/#get-app']}><SiteLayout><section id="get-app" /></SiteLayout></MemoryRouter>);
     expect(calls).toEqual(['resize', 'scrollTo #get-app']);
 });
+
+// decodeURIComponent throws on "%" with no escape after it, and nothing catches an effect's error.
+it('still renders the page for a hash that is not a valid escape', () => {
+    render(<MemoryRouter initialEntries={['/#50%']}><SiteLayout><p>Page body</p></SiteLayout></MemoryRouter>);
+    expect(screen.getByText('Page body')).toBeInTheDocument();
+});

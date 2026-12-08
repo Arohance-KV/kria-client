@@ -49,7 +49,8 @@ export default function SignInPage() {
 
     const emailField = (
         <label htmlFor="in-email">Email
-            <input id="in-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+            <input id="in-email" type="email" autoComplete="email" required value={email}
+                onChange={e => { setEmail(e.target.value); setCodeSent(false); setOtp(''); }} />
         </label>
     );
 

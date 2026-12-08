@@ -33,7 +33,7 @@ const FAQ = [
         ['How do rankings work?', 'Each sport has its own ranking. You get a rank once you have 5 decided matches in that sport.'],
     ] },
     { id: 'g-account', title: 'Account', items: [
-        ['How do I reset my password?', 'On the sign-in page, choose Forgot password. We email you a 6-digit code; enter it with your new password, which needs 8 or more characters.'],
+        ['How do I reset my password?', 'Organisers: on the sign-in page here, choose Forgot password. We email you a 6-digit code; enter it with your new password, which needs 8 or more characters. Players reset theirs in the Kria app, from its sign-in screen.'],
         ['How do I delete my account?', 'Player accounts can be deleted on the Delete your account page, or in the app under Profile, then Settings. To close an organiser account, write to info@arohance.com.'],
     ] },
 ];

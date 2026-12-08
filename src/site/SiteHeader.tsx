@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { getAppLenis } from '@/context/LenisContext';
@@ -51,7 +51,21 @@ export function SiteHeader({ variant = 'full' }: { variant?: 'full' | 'auth' }) 
         closeBtn.current?.focus();
         const items = sheet.current?.querySelectorAll('nav a, .cta > *');
         if (items) animate(() => gsap.fromTo(items, { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.04, duration: 0.5, ease: 'power3.out' }));
+        // The sheet covers the page: Escape works wherever focus is, and Tab wraps inside it.
+        const onKey = (e: globalThis.KeyboardEvent) => {
+            if (e.key === 'Escape') { setOpen(false); openBtn.current?.focus(); return; }
+            const all = sheet.current ? [...sheet.current.querySelectorAll<HTMLElement>('a[href], button')] : [];
+            if (e.key !== 'Tab' || !all.length) return;
+            const at = document.activeElement;
+            const edge = e.shiftKey ? all[0] : all[all.length - 1];
+            if (at === edge || !sheet.current?.contains(at)) {
+                e.preventDefault();
+                (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+            }
+        };
+        document.addEventListener('keydown', onKey);
         return () => {
+            document.removeEventListener('keydown', onKey);
             html.style.overflow = '';
             getAppLenis()?.start();
         };
@@ -61,7 +75,6 @@ export function SiteHeader({ variant = 'full' }: { variant?: 'full' | 'auth' }) 
         setOpen(false);
         openBtn.current?.focus();
     };
-    const onSheetKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeAndReturn(); };
     const close = () => setOpen(false);
 
     const solid = !full || pathname !== '/' || scroll.solid;
@@ -87,7 +100,7 @@ export function SiteHeader({ variant = 'full' }: { variant?: 'full' | 'auth' }) 
                 </div>
             </header>
             {open && (
-                <div ref={sheet} className="sheet" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={onSheetKey}>
+                <div ref={sheet} className="sheet" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
                     <div className="sheet-top">
                         <Brand onClick={close} />
                         <button ref={closeBtn} className="menu-btn" type="button" aria-label="Close menu" style={{ display: 'grid' }} onClick={closeAndReturn}>

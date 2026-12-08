@@ -59,3 +59,25 @@ it('shows only the mark and Get the app on auth pages', () => {
     expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', '/#get-app');
 });
+
+it('closes with Escape even when focus has left the menu', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus();
+});
+
+it('keeps Tab inside the open menu', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    const sheet = screen.getByRole('dialog', { name: 'Menu' });
+    within(sheet).getByRole('link', { name: 'Sign in' }).focus();
+    await user.tab();
+    expect(within(sheet).getByRole('link', { name: 'Kria home' })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(sheet).getByRole('link', { name: 'Sign in' })).toHaveFocus();
+});

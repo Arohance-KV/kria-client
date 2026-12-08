@@ -65,6 +65,25 @@ describe('SignInPage', () => {
         expect(verified).toEqual([{ email: 'ria@kria.test', otp: '123456' }]);
     });
 
+    // A typo means the code never arrives; fixing the email must let the person send a new one.
+    it('asks for a new code after the email is corrected', async () => {
+        const asked: unknown[] = [];
+        server.use(http.post(`${API}/organizer/auth/login/otp`, async ({ request }) => { asked.push(await request.json()); return HttpResponse.json({ data: { message: 'OTP sent.' } }); }));
+        renderAt();
+        const user = userEvent.setup();
+
+        await user.click(screen.getByRole('button', { name: 'Email me a code instead' }));
+        await user.type(screen.getByLabelText('Email'), 'ria@kria.tset');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        await screen.findByLabelText('Code');
+        await user.clear(screen.getByLabelText('Email'));
+        await user.type(screen.getByLabelText('Email'), 'ria@kria.test');
+        expect(screen.queryByLabelText('Code')).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        await screen.findByLabelText('Code');
+        expect(asked).toEqual([{ email: 'ria@kria.tset' }, { email: 'ria@kria.test' }]);
+    });
+
     // The player portal is off: a leftover player session must not bounce into the dashboard.
     it('keeps the form for a leftover player session', () => {
         renderAt({ auth: { ...authReducer(undefined, { type: '@@init' }), accessToken: 't', role: 'player' } });

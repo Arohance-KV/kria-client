@@ -12,3 +12,9 @@ it('leads with the headline and both ways in', () => {
     // Table tennis has quick matches but no tournaments yet (spec §7).
     expect(screen.getByText('Not yet')).toBeInTheDocument();
 });
+
+// The dashboard only links to the public display; it shows no connection status.
+it('claims no venue screen status the dashboard does not show', () => {
+    render(<MemoryRouter><HomePage /></MemoryRouter>);
+    expect(screen.queryByText(/venue screen connected/)).toBeNull();
+});
