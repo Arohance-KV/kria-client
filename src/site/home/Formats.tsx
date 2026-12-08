@@ -66,7 +66,7 @@ export function Formats() {
             <div className="wrap">
                 <div className="org-head">
                     <div><p className="tag">Draws</p><h2 className="d h2 rv">Knockout, league or groups.</h2></div>
-                    <p className="lead rv">Build the draw from the entries you approved. Badminton team events can also play a group stage before the knockout.</p>
+                    <p className="lead rv">Build the draw from the entries you approved. Badminton can also play a group stage before the knockout.</p>
                 </div>
                 <div className="fm-tabs" role="group" aria-label="Format">
                     {TABS.map(([key, label]) => (
