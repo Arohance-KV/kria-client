@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Loader2, Trophy, ArrowLeft } from 'lucide-react';
+import { Loader2, Trophy } from 'lucide-react';
 import { Match } from '../store/slices/matchSlice';
 import API from '../api/axios';
 import { isGroupRound } from '../lib/bracketLayout';
@@ -114,15 +114,6 @@ const BracketPage: React.FC = () => {
     return (
         <div className="min-h-screen bg-[#0a0a0a] text-white">
             <div className="max-w-[1920px] mx-auto px-6 md:px-10 pt-8 pb-16">
-                {/* Back link */}
-                <Link
-                    to={tournamentId ? `/player/tournament/${tournamentId}` : '/player/home'}
-                    className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-white transition-colors mb-8 group"
-                >
-                    <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
-                    Back to Tournament
-                </Link>
-
                 {/* Page header */}
                 <div className="flex items-center gap-4 mb-10">
                     <div className="p-2.5 rounded-xl bg-primary/10 text-primary">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Provider } from 'react-redux';
@@ -26,7 +26,6 @@ describe('SignUpPage', () => {
         render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
         const user = userEvent.setup();
 
-        await user.click(screen.getByText('I am an Organizer'));
         await user.type(screen.getByLabelText('First Name'), 'Ria');
         await user.type(screen.getByLabelText('Last Name'), 'Sen');
         await user.type(screen.getByLabelText('Email'), 'ria@kria.test');
@@ -51,40 +50,10 @@ describe('SignUpPage', () => {
         expect(body).toEqual({ email: 'ria@kria.test', password: 'Passw0rd1', setupToken: 'setup-1' });
     });
 
-    // LAUNCH-AUDIT H26 (your call, 23 Nov): a player gives a date of birth to sign up;
-    // 13 and over, and 13–17 with a parent or guardian's agreement.
-    describe('player sign-up asks for a date of birth', () => {
-        const year = new Date().getFullYear();
-        async function playerStepOne(dob: string) {
-            const bodies: Record<string, unknown>[] = [];
-            server.use(http.post(`${API}/player/auth/register`, async ({ request }) => { bodies.push(await request.json() as Record<string, unknown>); return HttpResponse.json({ data: { message: 'OTP sent.' } }); }));
-            render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
-            const user = userEvent.setup();
-            await user.click(screen.getByText('I am a Player'));
-            await user.type(screen.getByLabelText('First Name'), 'Asha');
-            await user.type(screen.getByLabelText('Last Name'), 'Rao');
-            await user.type(screen.getByLabelText('Email'), 'asha@kria.test');
-            await user.type(screen.getByLabelText('Phone Number'), '9876543210');
-            fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: dob } });
-            return { user, bodies };
-        }
-
-        it('stops an under-13 before anything is sent', async () => {
-            const { user, bodies } = await playerStepOne(`${year - 11}-01-01`);
-            await user.click(screen.getByRole('button', { name: 'Next Step' }));
-            expect(await screen.findByText('Kria is for players 13 and over.')).toBeInTheDocument();
-            expect(bodies).toHaveLength(0);
-        });
-
-        it("sends a 13 to 17 year old's date with their guardian's agreement", async () => {
-            const { user, bodies } = await playerStepOne(`${year - 16}-01-01`);
-            await user.click(screen.getByRole('button', { name: 'Next Step' }));
-            expect(await screen.findByText(/need a parent or guardian to agree/)).toBeInTheDocument();
-            expect(bodies).toHaveLength(0);
-
-            await user.click(screen.getByRole('checkbox', { name: /^My parent or guardian agrees/ }));
-            await user.click(screen.getByRole('button', { name: 'Next Step' }));
-            await waitFor(() => expect(bodies[0]).toMatchObject({ email: 'asha@kria.test', dateOfBirth: `${year - 16}-01-01`, guardianConsent: true }));
-        });
+    // The player portal is off for now: the web signs up organizers only, with no role to pick.
+    it('offers no player sign-up', () => {
+        render(<Provider store={configureStore({ reducer: { auth: authReducer } })}><MemoryRouter><SignUpPage /></MemoryRouter></Provider>);
+        expect(screen.getByText('Sign Up as Organizer')).toBeInTheDocument();
+        expect(screen.queryByText(/player/i)).toBeNull();
     });
 });

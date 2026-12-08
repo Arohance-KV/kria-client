@@ -57,10 +57,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) 
         );
     }
 
-    // Finished logging in, but they're trying to access a page outside of their role
+    // Signed in with another role (a player session: the player portal is off for now) -> sign in again
     if (role && !allowedRoles.includes(role)) {
-        // Route them back to their respective home
-        return <Navigate to={`/${role}/home`} replace />;
+        return <Navigate to="/login" replace />;
     }
 
     // Role is allowed and accessToken exists, render child routes

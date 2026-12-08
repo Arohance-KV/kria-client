@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LenisProvider, getAppLenis } from '@/context/LenisContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { sportRegistry } from '@/sports/registry';
@@ -9,10 +9,6 @@ const HomePage = lazy(() => import('./pages/HomePage'));
 const SignInPage = lazy(() => import('./pages/auth/SignInPage'));
 const SignUpPage = lazy(() => import('./pages/auth/SignUpPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
-const PlayerHomePage = lazy(() => import('./pages/PlayerHomePage'));
-const PlayerProfilePage = lazy(() => import('./pages/PlayerProfilePage'));
-const PublicPlayerProfilePage = lazy(() => import('./pages/PublicPlayerProfilePage'));
-const PlayerTournamentDetailPage = lazy(() => import('./pages/PlayerTournamentDetailPage'));
 const OrganizerHomePage = lazy(() => import('./pages/organizer/OrganizerHomePage'));
 const CreateTournamentPage = lazy(() => import('./pages/organizer/CreateTournamentPage'));
 const TournamentDetailPage = lazy(() => import('./pages/organizer/TournamentDetailPage'));
@@ -64,15 +60,10 @@ function App() {
                         {/* Public Live Scoreboard (Broadcast Screen) */}
                         <Route path="/live/:matchId" element={<LiveScoreboardPage />} />
 
-                        {/* Public Player Profile (anyone can view a player's sports + stats) */}
-                        <Route path="/players/:id" element={<PublicPlayerProfilePage />} />
-
-                        {/* Protected Player Routes */}
-                        <Route element={<ProtectedRoute allowedRoles={['player']} />}>
-                            <Route path="/player/home" element={<PlayerHomePage />} />
-                            <Route path="/player/profile" element={<PlayerProfilePage />} />
-                            <Route path="/player/tournament/:id" element={<PlayerTournamentDetailPage />} />
-                        </Route>
+                        {/* Player portal is off for now: players use the mobile app. Its pages stay in
+                            src/pages; restore the /player/* and /players/:id routes here to bring it back. */}
+                        <Route path="/player/*" element={<Navigate to="/" replace />} />
+                        <Route path="/players/*" element={<Navigate to="/" replace />} />
 
                         {/* Protected Organizer Routes */}
                         <Route element={<ProtectedRoute allowedRoles={['organizer']} />}>

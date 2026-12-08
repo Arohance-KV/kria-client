@@ -13,10 +13,11 @@ import logo from '@/assets/logo.png';
 export default function SignInPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
-    const [role, setRole] = useState<Role>('player');
+    // Player portal is off for now (players use the mobile app): the web signs in organizers only.
+    const role: Role = 'organizer';
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const { isLoading, error, accessToken } = useAppSelector((state) => state.auth);
+    const { isLoading, error, accessToken, role: signedInAs } = useAppSelector((state) => state.auth);
 
     // Form States
     const [email, setEmail] = useState('');
@@ -29,10 +30,9 @@ export default function SignInPage() {
     }, [role, loginMethod, dispatch]);
 
     useEffect(() => {
-        if (accessToken) {
-            navigate(role === 'player' ? '/player/home' : '/organizer/home');
-        }
-    }, [accessToken, navigate, role]);
+        // A leftover player session stays here so the person can sign in as an organizer.
+        if (accessToken && signedInAs === 'organizer') navigate('/organizer/home');
+    }, [accessToken, navigate, signedInAs]);
 
     const handlePasswordLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -72,27 +72,6 @@ export default function SignInPage() {
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
-
-                    <div className="grid w-full grid-cols-2 bg-muted p-1 rounded-lg mb-4 bg-white/5">
-                        <button
-                            onClick={() => setRole('player')}
-                            className={`rounded-md py-2 text-sm font-medium transition-all ${role === 'player'
-                                ? 'bg-primary text-white shadow-sm'
-                                : 'text-gray-400 hover:text-white'
-                                }`}
-                        >
-                            Player
-                        </button>
-                        <button
-                            onClick={() => setRole('organizer')}
-                            className={`rounded-md py-2 text-sm font-medium transition-all ${role === 'organizer'
-                                ? 'bg-primary text-white shadow-sm'
-                                : 'text-gray-400 hover:text-white'
-                                }`}
-                        >
-                            Organizer
-                        </button>
-                    </div>
 
                     <div className="grid w-full grid-cols-2 bg-muted p-1 rounded-lg mb-6 bg-white/5">
                         <button
