@@ -1,24 +1,17 @@
-import FeaturesSection from '@/components/FeaturesSection';
-import HoverFooter from '../components/HoverFooter';
-import ExploreKria from '@/components/ExploreKria';
-import WhyChooseUs from '@/components/WhyChooseUs';
-import HeroSection from '@/components/HeroSection';
-import Navbar from '@/components/Navbar';
-
-import SmoothScroll from '@/components/SmoothScroll';
+import { SiteLayout } from '@/site/SiteLayout';
+import { usePageTitle } from '@/site/usePageTitle';
+import { Hero } from '@/site/home/Hero';
+import { LiveBoard } from '@/site/home/LiveBoard';
+import { Marquee } from '@/site/home/Marquee';
 
 const HomePage: React.FC = () => {
+    usePageTitle('Kria: play, rank up, and run tournaments');
     return (
-        <SmoothScroll>
-            <div className="relative min-h-screen bg-black text-white font-montserrat overflow-x-hidden">
-                <Navbar />
-                <HeroSection />
-                <WhyChooseUs />
-                <ExploreKria />
-                <FeaturesSection />
-                <HoverFooter />
-            </div>
-        </SmoothScroll>
+        <SiteLayout>
+            <Hero />
+            <LiveBoard />
+            <Marquee />
+        </SiteLayout>
     );
 };
 
