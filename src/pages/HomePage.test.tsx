@@ -9,4 +9,6 @@ it('leads with the headline and both ways in', () => {
     expect(screen.getByRole('link', { name: 'Run a tournament' })).toHaveAttribute('href', '/register');
     expect(screen.getByText('Coming soon to Android and iOS.')).toBeInTheDocument();
     expect(document.title).toBe('Kria: play, rank up, and run tournaments');
+    // Table tennis has quick matches but no tournaments yet (spec §7).
+    expect(screen.getByText('Not yet')).toBeInTheDocument();
 });
