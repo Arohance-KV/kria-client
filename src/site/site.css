@@ -378,3 +378,10 @@ html:has(.site){scroll-padding-top:80px}
 .site .feats{grid-template-columns:minmax(0,1fr)}
 .site .two{grid-template-columns:minmax(0,1fr)}
 }
+/* Added in the React port: the account switch is links (routes), and some text links are buttons */
+.site .seg a{display:grid;place-items:center;min-height:44px;border-radius:999px;color:var(--tx3);font:600 15px Archivo,sans-serif;text-decoration:none}
+.site .seg a[aria-current=page]{background:var(--s3);color:var(--tx)}
+.site .seg a:focus-visible,.site button.lnk:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.site button.lnk{background:none;padding:0 0 2px;font:600 16px Archivo,sans-serif;cursor:pointer}
+.site .btn{cursor:pointer}
+.site .btn:disabled{opacity:.6;cursor:default}
