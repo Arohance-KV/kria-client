@@ -3,8 +3,11 @@
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
+const realMatchMedia = window.matchMedia.bind(window);
+
+/** Sets prefers-reduced-motion; every other media query still goes to happy-dom. */
 export function mockMotion(reduce: boolean) {
-    vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => ({
+    vi.spyOn(window, 'matchMedia').mockImplementation((q: string) => !q.includes('prefers-reduced-motion') ? realMatchMedia(q) : ({
         // "prefers-reduced-motion" itself contains "reduce", so match on the value.
         matches: q.includes(reduce ? ': reduce' : ': no-preference'),
         media: q,
