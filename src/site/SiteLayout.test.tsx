@@ -4,11 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { SiteLayout } from './SiteLayout';
 
+const lenis = vi.hoisted(() => ({ current: null as null | { calls: unknown[]; resize(): void; scrollTo(el: HTMLElement): void; on(): () => void } }));
+vi.mock('@/context/LenisContext', () => ({ getAppLenis: () => lenis.current }));
+
 // happy-dom has no layout, so record which element was asked to scroll into view.
 const scrolled = vi.fn();
 const original = Element.prototype.scrollIntoView;
 beforeEach(() => { scrolled.mockClear(); Element.prototype.scrollIntoView = scrolled; });
-afterEach(() => { Element.prototype.scrollIntoView = original; });
+afterEach(() => { Element.prototype.scrollIntoView = original; lenis.current = null; });
 
 it('scrolls to the hash section', async () => {
     const user = userEvent.setup();
@@ -24,4 +27,13 @@ it('scrolls to the hash section', async () => {
 
     await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'How it works' }));
     expect(scrolled.mock.contexts[scrolled.mock.contexts.length - 1]).toBe(document.getElementById('how'));
+});
+
+// Lenis keeps the last page's scroll limit until it re-measures, so after a client-side
+// navigation from a shorter page it stopped short of /#organisers and /#get-app.
+it('has Lenis measure the new page before scrolling to the hash', () => {
+    const calls: unknown[] = [];
+    lenis.current = { calls, resize: () => calls.push('resize'), scrollTo: el => calls.push(`scrollTo #${el.id}`), on: () => () => {} };
+    render(<MemoryRouter initialEntries={['/#get-app']}><SiteLayout><section id="get-app" /></SiteLayout></MemoryRouter>);
+    expect(calls).toEqual(['resize', 'scrollTo #get-app']);
 });

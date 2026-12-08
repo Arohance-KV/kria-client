@@ -19,8 +19,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
         if (!el) return;
         const lenis = getAppLenis();
-        if (lenis) lenis.scrollTo(el, { offset: -80, immediate: true });
-        else el.scrollIntoView();
+        if (lenis) {
+            // Lenis still holds the previous page's scroll limit; measure this page first.
+            lenis.resize();
+            lenis.scrollTo(el, { offset: -80, immediate: true });
+        } else el.scrollIntoView();
     }, [hash, key]);
 
     useGsap(root, () => {
