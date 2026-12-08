@@ -10,7 +10,7 @@ import registrationReducer from '@/store/slices/registrationSlice';
 import { server } from '@/test/server';
 import PlayerProfilePage from './PlayerProfilePage';
 
-vi.mock('@/components/HoverFooter', () => ({ default: () => null }));
+vi.mock('@/site/SiteFooter', () => ({ SiteFooter: () => null }));
 
 const API = 'https://api.kria.club';
 

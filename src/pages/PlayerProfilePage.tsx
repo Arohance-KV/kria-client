@@ -5,7 +5,7 @@ import {
     Users, Newspaper, User, PlusCircle, Store, Pencil, Save, Loader2,
     Trophy, Swords, Star, MapPin, TrendingUp, Award, IndianRupee, Camera,
 } from 'lucide-react';
-import HoverFooter from '@/components/HoverFooter';
+import { SiteFooter } from '@/site/SiteFooter';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logout, updateProfile, fetchPlayerStats, uploadPlayerProfileImage } from '../store/slices/authSlice';
 import { fetchMyRegistrations, withdrawRegistration, fetchPlayerTournamentHistory } from '../store/slices/registrationSlice';
@@ -511,7 +511,7 @@ const PlayerProfilePage = () => {
                 </div>
             </main>
 
-            <HoverFooter />
+            <SiteFooter />
         </div>
     );
 };

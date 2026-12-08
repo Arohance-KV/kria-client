@@ -13,7 +13,7 @@ import { server } from '@/test/server';
 import PlayerTournamentDetailPage from './PlayerTournamentDetailPage';
 
 vi.mock('@/components/PlayerNavigation', () => ({ PlayerNavigation: () => null }));
-vi.mock('@/components/HoverFooter', () => ({ default: () => null }));
+vi.mock('@/site/SiteFooter', () => ({ SiteFooter: () => null }));
 vi.mock('./player-tournament/OverviewTab', () => ({ default: () => null }));
 
 const API = 'https://api.kria.club';

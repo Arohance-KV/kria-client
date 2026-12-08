@@ -6,9 +6,8 @@ import { fetchTournamentCategories, registerForCategory, fetchRegistrationsByCat
 import { fetchTournamentTeams } from '../store/slices/teamSlice';
 import { Calendar, MapPin, Trophy, ChevronLeft, Loader2, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import SmoothScroll from '@/components/SmoothScroll';
 import { PlayerNavigation } from '@/components/PlayerNavigation';
-import HoverFooter from '@/components/HoverFooter';
+import { SiteFooter } from '@/site/SiteFooter';
 import { createPaymentOrder, getPaymentQuote, PaymentQuote, verifyPayment } from '@/api/payment';
 import { inr } from './organizer/shared';
 
@@ -210,7 +209,7 @@ const PlayerTournamentDetailPage = () => {
             <div className="flex-1 flex justify-center items-center h-full w-full pt-20">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
             </div>
-            <HoverFooter />
+            <SiteFooter />
         </div>
     );
 
@@ -224,7 +223,7 @@ const PlayerTournamentDetailPage = () => {
                     <button onClick={() => navigate('/player/home')} className="mt-6 px-6 py-2 bg-white/10 hover:bg-white/20 rounded-full text-white text-sm transition-colors">Back to Home</button>
                 </div>
             </div>
-            <HoverFooter />
+            <SiteFooter />
         </div>
     );
 
@@ -248,7 +247,7 @@ const PlayerTournamentDetailPage = () => {
     const teamLeagueSportKey = tournamentSports.find(s => s === 'badminton') || tournamentSports[0];
 
     return (
-        <SmoothScroll>
+        <>
             <div className="min-h-screen bg-[#111] text-white font-montserrat flex flex-col items-center">
                 <PlayerNavigation />
                 <main className="w-full pt-16 flex-1 flex flex-col items-center">
@@ -545,9 +544,9 @@ const PlayerTournamentDetailPage = () => {
                     </div>
                 )}
 
-                <HoverFooter />
+                <SiteFooter />
             </div>
-        </SmoothScroll>
+        </>
     );
 };
 
