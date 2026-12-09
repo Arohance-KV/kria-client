@@ -59,6 +59,10 @@ export function Journey() {
                     <h2 className="d h2 rv">From a quick game to the big draw.</h2>
                     <p className="lead rv">Kria is one place for the whole run: the games you play with friends, the record they build, and the tournaments that record takes you to.</p>
                 </div>
+                {/* Phones and tablets: pick a step instead of scrolling past three. */}
+                <div className="j-tabs" role="group" aria-label="Step">
+                    {WORDS.map((w, i) => <button key={w} type="button" aria-pressed={i === active} onClick={() => setActive(i)}>{w}</button>)}
+                </div>
                 <div className="jgrid">
                     <div className="steps">
                         <div className="prog" aria-hidden="true"><i style={{ '--p': String((active + 1) / STEPS.length) } as CSSProperties} /></div>

@@ -54,6 +54,7 @@ html:has(.site){scroll-padding-top:80px}
 .site .step.on{opacity:1}
 .site .step h3{font-size:clamp(30px,3.2vw,44px);font-family:'Archivo XC',Archivo,sans-serif;font-weight:800;line-height:1;margin:0 0 16px;letter-spacing:-.01em}
 .site .step p:last-child{color:var(--tx2);font-size:17px;max-width:30em;margin:0}
+.site .j-tabs{display:none}
 .site .stage{position:sticky;top:calc(50vh - 330px);height:660px;display:grid;place-items:center}
 .site .bgword{position:absolute;font-family:'Archivo XC',Archivo,sans-serif;font-weight:800;font-size:clamp(140px,16vw,240px);color:var(--s1);line-height:1;white-space:nowrap;user-select:none}
 .site .phones{position:relative;width:300px;height:620px}
@@ -360,11 +361,18 @@ html:has(.site){scroll-padding-top:80px}
 @media (max-width:900px){
 .site .links{display:none}
 .site .jgrid{grid-template-columns:minmax(0,1fr)}
-.site .step{min-height:0;opacity:1;padding:28px 0}
+/* Journey: one phone at a time, picked by the three-way switch */
+.site .j-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--s1);border-radius:999px;padding:4px;margin-bottom:24px;max-width:420px}
+.site .j-tabs button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--tx3);font:600 15px Archivo,sans-serif;cursor:pointer}
+.site .j-tabs button[aria-pressed=true]{background:var(--s3);color:var(--tx)}
+.site .j-tabs button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.site .steps{padding-left:0}
+.site .prog,.site .step .tag{display:none}
+.site .step{display:none;min-height:0;opacity:1;padding:0 0 24px}
+.site .step.on{display:flex}
 .site .stage{position:static;height:auto;display:block}
 .site .bgword{display:none}
-.site .phones{width:auto;height:auto;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:12px}
-.site .phone{position:relative;flex:none;width:280px;height:580px;opacity:1;transform:none;scroll-snap-align:start}
+.site .phones{width:300px;height:620px;zoom:.84;margin:0 auto}
 .site .org-head,.site .dgrid{grid-template-columns:minmax(0,1fr)}
 .site .dash{grid-template-columns:minmax(0,1fr)}
 .site .dside{display:none}
