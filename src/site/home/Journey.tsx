@@ -126,7 +126,7 @@ export function Journey() {
                         </div>
                     </div>
                 </div>
-                <p className="muted" style={{ marginTop: 32 }}>Screens on this page show example data.</p>
+                <p className="muted j-note">Screens on this page show example data.</p>
             </div>
         </section>
     );

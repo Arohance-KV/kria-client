@@ -18,7 +18,10 @@ const SIDE = ['Overview', 'Categories', 'Registrations', 'Auction', 'Teams', 'Ma
 export function Organisers() {
     const ref = useRef<HTMLElement>(null);
     useGsap(ref, () => {
-        gsap.fromTo('.dash', { rotateX: 26, scale: 0.9, y: 80 }, { rotateX: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: '.persp', start: 'top 95%', end: 'top 30%', scrub: true } });
+        // The tilt-in shrinks the mock past reading on phones; there it just sits flat.
+        gsap.matchMedia().add('(min-width: 601px)', () => {
+            gsap.fromTo('.dash', { rotateX: 26, scale: 0.9, y: 80 }, { rotateX: 0, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: '.persp', start: 'top 95%', end: 'top 30%', scrub: true } });
+        });
         const out = ref.current?.querySelector('.bid');
         const bid = { v: 2000 };
         gsap.to(bid, {

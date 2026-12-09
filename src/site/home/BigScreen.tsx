@@ -12,7 +12,10 @@ export function BigScreen() {
     const current = useRef(tv);
 
     const animate = useGsap(ref, () => {
-        gsap.fromTo('.tv', { scale: 0.84, rotateX: 14, y: 40 }, { scale: 1, rotateX: 0, y: 0, ease: 'none', scrollTrigger: { trigger: '.tv-wrap', start: 'top 95%', end: 'top 25%', scrub: true } });
+        // The tilt-in shrinks the mock past reading on phones; there it just sits flat.
+        gsap.matchMedia().add('(min-width: 601px)', () => {
+            gsap.fromTo('.tv', { scale: 0.84, rotateX: 14, y: 40 }, { scale: 1, rotateX: 0, y: 0, ease: 'none', scrollTrigger: { trigger: '.tv-wrap', start: 'top 95%', end: 'top 25%', scrub: true } });
+        });
     });
 
     useLoop(ref, () => {
