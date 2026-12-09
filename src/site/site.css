@@ -314,6 +314,7 @@ html:has(.site){scroll-padding-top:80px}
 .site .kb rect{fill:var(--bg);stroke:var(--l2)}
 .site .kb .champ rect{stroke:var(--or);stroke-width:2}
 .site .kb text.lbl{font-size:13px;fill:var(--tx3)}
+.site .kb-list{display:none}
 .site .ltable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:20px;overflow:hidden}
 .site .ltable caption{text-align:left;padding:0 0 12px;color:var(--tx3);font-size:14px}
 .site .ltable th{text-align:left;color:var(--tx3);font-weight:600;font-size:13px;padding:14px 18px;border-bottom:1px solid var(--l2)}
@@ -387,3 +388,19 @@ html:has(.site){scroll-padding-top:80px}
 .site .btn:disabled{opacity:.6;cursor:default}
 .site .nav:focus-within{transform:none}
 @media (prefers-reduced-motion: reduce){.site *,.site *::before,.site *::after{transition:none!important}}
+/* Phones. Last in the file so it wins over the 760/900 blocks. Approved CSS: docs/superpowers/specs/2026-12-09-site-phone-layout.css */
+@media (max-width:600px){
+/* Draws: the knockout as rounds of match cards */
+.site .fm-tabs{margin-bottom:24px}
+.site .kb svg{display:none}
+.site .kb-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 8px;list-style:none;margin:0;padding:0}
+.site .kb-list > li:nth-child(-n+2){grid-column:1/-1}
+.site .kb-list h3{font-size:13px;color:var(--tx3);font-weight:600;margin:0 0 8px}
+.site .kb-list ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.site .kb-list > li:nth-child(n+3) ul{grid-template-columns:minmax(0,1fr)}
+.site .kb-m{background:var(--bg);border:1px solid var(--l2);border-radius:12px;padding:9px 12px;display:grid;gap:2px;font-size:14.5px;color:var(--tx3)}
+.site .kb-m .w{color:var(--tx);font-weight:600}
+.site .kb-champ{border:2px solid var(--or)}
+.site .ltable th{padding:12px 14px}
+.site .ltable td{padding:12px 14px;font-size:15px}
+}

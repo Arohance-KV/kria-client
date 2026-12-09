@@ -3,13 +3,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGsap } from '../motion';
 import { DRAW_ROUNDS } from './data';
-import { knockoutLayout } from './knockout';
+import { knockoutLayout, knockoutRounds } from './knockout';
 
 const TABS = [['ko', 'Knockout'], ['league', 'League'], ['groups', 'Group stage']] as const;
 type Tab = (typeof TABS)[number][0];
 
 const LABELS = ['Quarter-finals', 'Semi-finals', 'Final', 'Champion'];
 const DRAW = knockoutLayout(DRAW_ROUNDS);
+const ROUNDS = knockoutRounds(DRAW_ROUNDS);
 const LEAGUE = [['Thunder Smashers', 4, 1], ['Net Ninjas', 4, 1], ['Court Kings', 3, 2], ['Rally Riders', 2, 3], ['Drop Shots', 1, 4], ['Net Rushers', 1, 4]] as const;
 const GROUPS = [
     ['Group A', [['Thunder Smashers', 2, 0, true], ['Court Kings', 1, 1, true], ['Drop Shots', 0, 2, false]]],
@@ -73,7 +74,24 @@ export function Formats() {
                         <button key={key} type="button" aria-pressed={tab === key} onClick={() => pick(key)}>{label}</button>
                     ))}
                 </div>
-                <div className="fm-panel kb" data-p="ko" hidden={tab !== 'ko'}><Knockout /></div>
+                <div className="fm-panel kb" data-p="ko" hidden={tab !== 'ko'}>
+                    <Knockout />
+                    {/* Small screens get the draw as rounds of match cards; CSS shows one or the other. */}
+                    <ol className="kb-list" aria-label="Example knockout draw, round by round">
+                        {ROUNDS.map((matches, r) => (
+                            <li key={LABELS[r]}>
+                                <h3>{LABELS[r]}</h3>
+                                <ul>
+                                    {matches.map(m => (
+                                        <li key={m.players.join()} className={r === ROUNDS.length - 1 ? 'kb-m kb-champ' : 'kb-m'}>
+                                            {m.players.map(p => <span key={p} className={p === m.winner ? 'w' : undefined}>{p}</span>)}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
                 <div className="fm-panel" data-p="league" hidden={tab !== 'league'}>
                     <table className="ltable">
                         <caption>Example league · Men's open teams</caption>

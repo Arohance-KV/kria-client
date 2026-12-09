@@ -26,3 +26,14 @@ export function knockoutLayout(rounds: string[][]): { boxes: KoBox[]; lines: KoL
     }));
     return { boxes, lines };
 }
+
+export type KoMatch = { players: string[]; winner: string };
+
+/** Each round's matches, first round first: pairs of names, the winner being whoever is in the next round. The last round is the champion alone. */
+export function knockoutRounds(rounds: string[][]): KoMatch[][] {
+    return rounds.map((names, r) => {
+        const next = rounds[r + 1];
+        if (!next) return [{ players: names, winner: names[0] }];
+        return next.map((winner, i) => ({ players: names.slice(2 * i, 2 * i + 2), winner }));
+    });
+}
