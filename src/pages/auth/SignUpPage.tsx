@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API, { serverMessage } from '@/api/axios';
 import { AuthLayout } from '@/site/AuthLayout';
 import { usePageTitle } from '@/site/usePageTitle';
@@ -94,6 +94,8 @@ export default function SignUpPage() {
                     </>
                 )}
                 <button className="btn pri" type="submit" disabled={isLoading}>{isLoading ? 'Working' : last ? 'Create account' : 'Continue'}</button>
+                {/* LAUNCH-AUDIT B8: agreement at sign-up, shown on every step. New tab: this page resets its steps on every visit. */}
+                <p className="muted">By creating an account, you agree to Kria's <Link className="lnk" to="/terms" target="_blank" rel="noopener noreferrer">Terms of use</Link> and <Link className="lnk" to="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link>.</p>
                 {mismatch && <p className="status" role="alert">Passwords don't match.</p>}
                 {error && <p className="status" role="alert">{error}</p>}
             </form>

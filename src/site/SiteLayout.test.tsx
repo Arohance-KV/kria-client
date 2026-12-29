@@ -43,3 +43,11 @@ it('still renders the page for a hash that is not a valid escape', () => {
     render(<MemoryRouter initialEntries={['/#50%']}><SiteLayout><p>Page body</p></SiteLayout></MemoryRouter>);
     expect(screen.getByText('Page body')).toBeInTheDocument();
 });
+
+// LAUNCH-AUDIT B8: every public page links the privacy policy and terms.
+it('footer links the privacy policy and terms', () => {
+    render(<MemoryRouter><SiteLayout><p>page</p></SiteLayout></MemoryRouter>);
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
+    expect(within(footer).getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+});

@@ -54,6 +54,24 @@ describe('SignUpPage', () => {
     });
 
     // The player portal is off for now: the web signs up organizers only, with no role to pick.
+    // LAUNCH-AUDIT B8: sign-up asks for agreement to the terms and privacy policy, with links to both.
+    it('shows the consent line with both links', () => {
+        renderSignUp();
+        expect(screen.getByText(/By creating an account, you agree to Kria's/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+        expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
+    });
+
+    // Final review #5: sign-up resets on every visit, so reading the terms must not leave the page.
+    it('opens the terms and privacy policy in a new tab', () => {
+        renderSignUp();
+        for (const name of ['Terms of use', 'Privacy policy']) {
+            const link = screen.getByRole('link', { name });
+            expect(link).toHaveAttribute('target', '_blank');
+            expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        }
+    });
+
     it('signs up organisers only, with no role to pick', () => {
         renderSignUp();
         expect(screen.getByRole('heading', { level: 1, name: 'Create your organiser account.' })).toBeInTheDocument();

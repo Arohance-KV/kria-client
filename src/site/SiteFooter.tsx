@@ -3,7 +3,7 @@ import { Brand } from './KriaMark';
 
 const COLUMNS = [
     ['Kria', [['How it works', '/#how'], ['For organisers', '/#organisers'], ['Get the app', '/#get-app']]],
-    ['Company', [['Our story', '/story'], ['Contact', '/contact'], ['Support', '/support']]],
+    ['Company', [['Our story', '/story'], ['Contact', '/contact'], ['Support', '/support'], ['Privacy policy', '/privacy'], ['Terms of use', '/terms']]],
     ['Account', [['Sign in', '/login'], ['Create an organiser account', '/register'], ['Delete your account', '/delete-account']]],
 ] as const;
 

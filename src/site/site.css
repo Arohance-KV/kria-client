@@ -221,6 +221,12 @@ html:has(.site){scroll-padding-top:80px}
 .site .facts p{margin:0}
 .site .danger{background:#F0525F;color:var(--bg)}
 .site .stepcard{display:grid;gap:14px;max-width:460px}
+.site .legal{margin-top:36px;color:var(--tx2)}
+.site .legal h2{font-size:22px;color:var(--tx);margin:40px 0 12px}
+.site .legal p,.site .legal li{margin:0 0 12px}
+.site .legal ul{padding-left:20px;margin:0 0 12px}
+.site .legal b{color:var(--tx);font-weight:600}
+.site .legal a{color:var(--tx)}
 @media (max-width:900px){
 .site .menu-btn{display:grid}
 .site .nav-r .lnk{display:none}
