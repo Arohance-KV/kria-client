@@ -143,6 +143,8 @@ html:has(.site){scroll-padding-top:80px}
 .site input:focus{border-color:var(--or)}
 .site .frow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .site form .btn{width:100%;margin-top:6px}
+.site label.tick{display:flex;align-items:flex-start;gap:12px}
+.site input[type=checkbox]{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--or)}
 .site .status{min-height:22px;color:var(--ori);font-size:14px;margin:0}
 .site .auth-side{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:56px}
 .site .auth-side img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%}

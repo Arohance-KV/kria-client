@@ -10,4 +10,4 @@ export function ageAt(dob: string, now = new Date()): number {
     return age;
 }
 
-export const isMinor = (dob: string) => { const a = ageAt(dob); return a >= MIN_AGE && a < 18; };
+export const isMinor = (dob: string, today = new Date()) => { const a = ageAt(dob, today); return a >= MIN_AGE && a < 18; };

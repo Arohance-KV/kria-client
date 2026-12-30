@@ -22,6 +22,7 @@ const SupportPage = lazy(() => import('./pages/SupportPage'));
 const OurStoryPage = lazy(() => import('./pages/OurStoryPage'));
 const LiveScoreboardPage = lazy(() => import('./pages/LiveScoreboardPage'));
 const OrganizerProfilePage = lazy(() => import('./pages/organizer/OrganizerProfilePage'));
+const EnterPage = lazy(() => import('./pages/enter/EnterPage'));
 
 function ScrollToTop() {
     const { pathname } = useLocation();
@@ -63,6 +64,9 @@ function App() {
 
                         {/* Public Live Scoreboard (Broadcast Screen) */}
                         <Route path="/live/:matchId" element={<LiveScoreboardPage />} />
+
+                        {/* Public registration form for a paid category (players with or without an account) */}
+                        <Route path="/enter/:formId" element={<EnterPage />} />
 
                         {/* Player portal is off for now: players use the mobile app. Its pages stay in
                             src/pages; restore the /player/* and /players/:id routes here to bring it back. */}

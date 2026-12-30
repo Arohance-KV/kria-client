@@ -1,0 +1,308 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { server } from '@/test/server';
+import EnterPage from './EnterPage';
+
+const { checkoutSpy, loadSpy } = vi.hoisted(() => {
+    const checkoutSpy = vi.fn(async (_options: unknown) => ({}));
+    return { checkoutSpy, loadSpy: vi.fn(async (_options: unknown) => ({ checkout: checkoutSpy })) };
+});
+vi.mock('@cashfreepayments/cashfree-js', () => ({ load: loadSpy }));
+
+const API = 'https://api.kria.club';
+// The server's envelopes: a payload sits at data.data.data; a refusal's message is at the top.
+const ok = (payload: unknown) => HttpResponse.json({ data: { success: true, message: 'OK', data: payload }, statusCode: 200, success: true });
+const refuse = (message: string, status = 400) => HttpResponse.json({ success: false, message }, { status });
+
+const FORM = {
+    formId: 'f1', gateway: 'cashfree', open: true, closedReason: null,
+    tournament: {
+        _id: 't1', name: 'Monsoon Smash', sport: 'badminton',
+        startDate: '2027-01-10T00:00:00.000Z', endDate: '2027-01-12T00:00:00.000Z', registrationDeadline: '2027-01-05T00:00:00.000Z',
+        venue: { name: 'Koramangala Indoor Stadium', city: 'Bengaluru' },
+    },
+    category: { _id: 'c1', name: "Women's singles", gender: 'female', ageGroup: {}, bracketType: 'knockout', registrationFee: 600, maxRegistrations: 32, spotsLeft: 5 },
+};
+const NEW_PLAYER = { formToken: 'token-1', alreadyEntered: false, account: null };
+const ORDER = {
+    alreadyEntered: false, orderId: 'kria_1', gateway: 'cashfree',
+    checkout: { gateway: 'cashfree', paymentSessionId: 'session_1', mode: 'sandbox' },
+};
+
+let bodies: { code?: any; verify?: any; order?: any };
+let orderCalls: number;
+
+function handlers({ form = FORM as object, verified = NEW_PLAYER as object, order = () => ok(ORDER) as Response | Promise<Response> } = {}) {
+    bodies = {};
+    orderCalls = 0;
+    server.use(
+        http.get(`${API}/forms/f1`, () => ok(form)),
+        http.post(`${API}/forms/f1/code`, async ({ request }) => { bodies.code = await request.json(); return ok(null); }),
+        http.post(`${API}/forms/f1/verify`, async ({ request }) => { bodies.verify = await request.json(); return ok(verified); }),
+        http.post(`${API}/forms/f1/orders`, async ({ request }) => { orderCalls++; bodies.order = await request.json(); return order(); }),
+    );
+}
+
+function Done() {
+    const { pathname, search } = useLocation();
+    return <p>at {pathname}{search}</p>;
+}
+
+const renderIt = () => render(
+    <MemoryRouter initialEntries={['/enter/f1']}>
+        <Routes>
+            <Route path="/enter/:formId" element={<EnterPage />} />
+            <Route path="/enter/:formId/done" element={<Done />} />
+        </Routes>
+    </MemoryRouter>,
+);
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function toDetails(user: User) {
+    await user.type(await screen.findByLabelText('Email'), '  Asha@Kria.Test ');
+    await user.click(screen.getByRole('button', { name: 'Send code' }));
+    await user.type(await screen.findByLabelText('Code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+}
+
+async function fillNames(user: User, phone = '+91 98765 43210') {
+    await user.type(await screen.findByLabelText('First name'), 'Asha');
+    await user.type(screen.getByLabelText('Last name'), 'Rao');
+    await user.type(screen.getByLabelText('Mobile number'), phone);
+    await user.selectOptions(screen.getByLabelText('Skill level'), 'advanced');
+}
+
+async function fillBirth(user: User, dob: string) {
+    await user.type(screen.getByLabelText('Date of birth'), dob);
+    await user.selectOptions(screen.getByLabelText('Gender'), 'female');
+}
+
+const yearsAgo = (years: number) => `${new Date().getFullYear() - years}-01-01`;
+const pay = (user: User) => user.click(screen.getByRole('button', { name: 'Pay ₹600' }));
+
+afterEach(() => { vi.clearAllMocks(); });
+
+describe('Public registration form', () => {
+    it('shows what is on sale', async () => {
+        handlers();
+        renderIt();
+        expect(await screen.findByRole('heading', { name: 'Monsoon Smash' })).toBeInTheDocument();
+        expect(screen.getByText("Women's singles")).toBeInTheDocument();
+        expect(screen.getByText('₹600')).toBeInTheDocument();
+        expect(screen.getByText('10 Jan 2027 to 12 Jan 2027')).toBeInTheDocument();
+        expect(screen.getByText('Koramangala Indoor Stadium, Bengaluru')).toBeInTheDocument();
+        expect(screen.getByText('5 spots left')).toBeInTheDocument();
+    });
+
+    it('shows why a closed form takes no entries, and no email field', async () => {
+        handlers({ form: { ...FORM, open: false, closedReason: 'This category is full' } });
+        renderIt();
+        expect(await screen.findByRole('heading', { name: 'This category is full' })).toBeInTheDocument();
+        expect(screen.queryByLabelText('Email')).toBeNull();
+        expect(screen.queryByText('Monsoon Smash')).toBeNull();
+    });
+
+    it('says so when the form does not exist', async () => {
+        server.use(http.get(`${API}/forms/f1`, () => refuse('Form not found.', 404)));
+        renderIt();
+        expect(await screen.findByRole('alert')).toHaveTextContent('Form not found.');
+    });
+
+    it('walks a new player from email to code to details, then opens Cashfree with the session', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        expect(screen.queryByRole('checkbox')).toBeNull();
+        await pay(user);
+
+        expect(await screen.findByText('at /enter/f1/done?order_id=kria_1')).toBeInTheDocument();
+        expect(loadSpy).toHaveBeenCalledWith({ mode: 'sandbox' });
+        expect(checkoutSpy).toHaveBeenCalledWith({ paymentSessionId: 'session_1', redirectTarget: '_modal' });
+        expect(bodies.code).toEqual({ email: 'asha@kria.test' });
+        expect(bodies.verify).toEqual({ email: 'asha@kria.test', code: '123456' });
+        expect(bodies.order).toEqual({
+            formToken: 'token-1', firstName: 'Asha', lastName: 'Rao', phone: '9876543210',
+            dateOfBirth: '2000-01-01', gender: 'female', skillLevel: 'advanced',
+        });
+    });
+
+    it('goes to the done page when checkout ends in an error too', async () => {
+        handlers();
+        checkoutSpy.mockRejectedValueOnce(new Error('closed'));
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByText('at /enter/f1/done?order_id=kria_1')).toBeInTheDocument();
+    });
+
+    it('stays on the page when the payment window cannot load', async () => {
+        handlers();
+        loadSpy.mockRejectedValueOnce(new Error('Failed to load Cashfree.js'));
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't open the payment window.");
+        expect(screen.queryByText(/^at /)).toBeNull();
+    });
+
+    it('sends one order however often Pay is pressed', async () => {
+        handlers({ order: async () => { await delay(50); return ok(ORDER); } });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await user.dblClick(screen.getByRole('button', { name: 'Pay ₹600' }));
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(orderCalls).toBe(1);
+    });
+
+    it('asks for the guardian tick for a 15-year-old and blocks under 13', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, yearsAgo(10));
+        expect(screen.queryByRole('checkbox')).toBeNull();
+        await pay(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent('Kria is for players 13 and over.');
+        expect(orderCalls).toBe(0);
+
+        await user.clear(screen.getByLabelText('Date of birth'));
+        await user.type(screen.getByLabelText('Date of birth'), yearsAgo(15));
+        await user.click(screen.getByRole('checkbox', { name: /My parent or guardian agrees/ }));
+        await pay(user);
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(bodies.order).toMatchObject({ guardianConsent: true, dateOfBirth: yearsAgo(15) });
+    });
+
+    it('refuses a short phone number without asking the server', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user, '98765');
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent('Enter a 10-digit mobile number.');
+        expect(orderCalls).toBe(0);
+    });
+
+    it('fills in an existing account and shows its date of birth and gender read-only', async () => {
+        handlers({
+            verified: {
+                formToken: 'token-2', alreadyEntered: false,
+                account: { firstName: 'Meera', lastName: 'Shah', phone: '9123456780', dateOfBirth: '1999-03-04', gender: 'female' },
+            },
+        });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        expect(await screen.findByLabelText('First name')).toHaveValue('Meera');
+        expect(screen.getByLabelText('Last name')).toHaveValue('Shah');
+        expect(screen.getByLabelText('Mobile number')).toHaveValue('9123456780');
+        expect(screen.getByText('4 Mar 1999')).toBeInTheDocument();
+        expect(screen.getByText('Female')).toBeInTheDocument();
+        expect(screen.getByText('Change these in the Kria app')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Date of birth')).toBeNull();
+        expect(screen.queryByLabelText('Gender')).toBeNull();
+
+        await user.selectOptions(screen.getByLabelText('Skill level'), 'beginner');
+        await pay(user);
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(bodies.order).toEqual({ formToken: 'token-2', firstName: 'Meera', lastName: 'Shah', phone: '9123456780', skillLevel: 'beginner' });
+    });
+
+    it('asks an existing account for the date of birth and gender it lacks', async () => {
+        handlers({ verified: { formToken: 'token-3', alreadyEntered: false, account: { firstName: 'Meera' } } });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        expect(await screen.findByLabelText('First name')).toHaveValue('Meera');
+        expect(screen.queryByText('Change these in the Kria app')).toBeNull();
+        await user.type(screen.getByLabelText('Last name'), 'Shah');
+        await user.type(screen.getByLabelText('Mobile number'), '9123456780');
+        await user.selectOptions(screen.getByLabelText('Skill level'), 'professional');
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(bodies.order).toMatchObject({ dateOfBirth: '2000-01-01', gender: 'female' });
+    });
+
+    it('stops at "You\'re already in"', async () => {
+        handlers({ verified: { formToken: 'token-4', alreadyEntered: true, account: { firstName: 'Meera' } } });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        expect(await screen.findByRole('heading', { name: "You're already in" })).toBeInTheDocument();
+        expect(screen.queryByLabelText('First name')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Pay/ })).toBeNull();
+    });
+
+    it('says "You\'re already in" in place when Pay finds the money already taken', async () => {
+        handlers({ order: () => ok({ alreadyEntered: true }) });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByRole('heading', { name: "You're already in" })).toBeInTheDocument();
+        expect(loadSpy).not.toHaveBeenCalled();
+        expect(screen.queryByText(/^at /)).toBeNull();
+    });
+
+    it('shows a server refusal on the step it happened', async () => {
+        handlers({ order: () => refuse('This category is for women.') });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent('This category is for women.');
+        expect(screen.getByLabelText('First name')).toHaveValue('Asha');
+        expect(screen.getByRole('button', { name: 'Pay ₹600' })).toBeEnabled();
+    });
+
+    it('sends a timed-out player back to the email step with the message', async () => {
+        handlers({ order: () => refuse('Your form timed out. Enter your email again.') });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        await pay(user);
+        expect(await screen.findByLabelText('Email')).toHaveValue('asha@kria.test');
+        expect(screen.getByRole('alert')).toHaveTextContent('Your form timed out. Enter your email again.');
+        expect(screen.queryByLabelText('First name')).toBeNull();
+    });
+
+    it('shows a wrong code inline and sends a new one on request', async () => {
+        handlers();
+        server.use(http.post(`${API}/forms/f1/verify`, () => refuse('Invalid OTP.')));
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        expect(await screen.findByRole('alert')).toHaveTextContent('Invalid OTP.');
+        bodies.code = undefined;
+        await user.click(screen.getByRole('button', { name: 'Send a new code' }));
+        expect(await screen.findByRole('status')).toHaveTextContent('A new code is on its way.');
+        expect(bodies.code).toEqual({ email: 'asha@kria.test' });
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+});
