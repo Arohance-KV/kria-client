@@ -24,7 +24,7 @@ export function SiteFooter() {
                     </div>
                 ))}
             </div>
-            <div className="wrap fbase"><span>© 2026 Kria Sports</span></div>
+            <div className="wrap fbase"><span>© 2026 Arohance Tech</span></div>
             <div className="giant" aria-hidden="true">Kria</div>
         </footer>
     );

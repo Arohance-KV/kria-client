@@ -10,8 +10,8 @@ export default function PrivacyPage() {
         <LegalPage title="Privacy policy">
             <h2>Who we are</h2>
             <p>
-                Kria is run by Kria Sports, based in Bangalore, India. This policy covers the Kria app for Android and the
-                website at kria.club, for players and for tournament organisers. &quot;We&quot; means Kria Sports.
+                Kria is run by Arohance Tech, based in Bangalore, India. This policy covers the Kria app for Android and the
+                website at kria.club, for players and for tournament organisers. &quot;We&quot; means Arohance Tech.
             </p>
             <p>We don't show ads, and we don't sell your data.</p>
 
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
             </p>
 
             <h2>Contact</h2>
-            <p>Kria Sports, Bangalore, India. <Mail /></p>
+            <p>Arohance Tech, Bangalore, India. <Mail /></p>
         </LegalPage>
     );
 }

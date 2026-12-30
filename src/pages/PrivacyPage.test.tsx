@@ -12,7 +12,8 @@ describe('PrivacyPage', () => {
     it('says who runs Kria and when the policy took effect', () => {
         renderIt();
         expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
-        expect(screen.getAllByText(/Kria Sports/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/Arohance Tech/).length).toBeGreaterThan(0);
+        expect(screen.queryAllByText(/Kria Sports/)).toHaveLength(0);
         expect(screen.getByText(/29 December 2026/)).toBeInTheDocument();
         expect(document.title).toBe('Privacy policy · Kria');
     });

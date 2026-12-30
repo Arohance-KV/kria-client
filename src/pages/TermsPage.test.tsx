@@ -11,7 +11,8 @@ describe('TermsPage', () => {
     it('says who runs Kria and links the privacy policy', () => {
         renderIt();
         expect(screen.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument();
-        expect(screen.getAllByText(/Kria Sports/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/Arohance Tech/).length).toBeGreaterThan(0);
+        expect(screen.queryAllByText(/Kria Sports/)).toHaveLength(0);
         expect(screen.getAllByRole('link').map(a => a.getAttribute('href'))).toContain('/privacy');
         expect(document.title).toBe('Terms of use · Kria');
     });

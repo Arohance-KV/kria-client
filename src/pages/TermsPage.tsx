@@ -10,7 +10,7 @@ export default function TermsPage() {
         <LegalPage title="Terms of use">
             <h2>Who we are</h2>
             <p>
-                Kria is run by Kria Sports, based in Bangalore, India. These terms are an agreement between you and Kria Sports
+                Kria is run by Arohance Tech, based in Bangalore, India. These terms are an agreement between you and Arohance Tech
                 for the Kria app and the website at kria.club. By creating an account or using Kria, you agree to them and to our{' '}
                 <Link to="/privacy">Privacy policy</Link>.
             </p>
@@ -91,7 +91,7 @@ export default function TermsPage() {
             </p>
 
             <h2>Contact</h2>
-            <p>Kria Sports, Bangalore, India. <Mail /></p>
+            <p>Arohance Tech, Bangalore, India. <Mail /></p>
         </LegalPage>
     );
 }
