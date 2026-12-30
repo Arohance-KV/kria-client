@@ -10,9 +10,9 @@ import PaymentsSection from './PaymentsSection';
 
 const API = 'https://api.kria.club';
 
-const pay = (id: string, status: string, base: number, patch = {}) => ({
-    _id: id, playerId: 'p1', tournamentId: 't1', categoryId: 'c1', razorpayOrderId: `order_${id}`, status,
-    baseAmount: base, amount: base * 1.0472, feeBreakdown: { razorpayFee: base * 0.02, platformFee: base * 0.02, gst: base * 0.0072 },
+const pay = (id: string, status: string, amount: number, patch = {}) => ({
+    _id: id, playerId: 'p1', tournamentId: 't1', categoryId: 'c1', gateway: 'cashfree', gatewayOrderId: `order_${id}`, status,
+    amount, currency: 'INR',
     createdAt: '2026-10-03T10:00:00Z', ...patch,
 });
 const profile = (firstName: string, lastName: string) => ({ firstName, lastName, age: 25, gender: 'male', phone: '1' });
@@ -32,10 +32,10 @@ const renderSection = () => {
 };
 
 describe('PaymentsSection', () => {
-    it('joins player names and sums what the organizer receives', async () => {
+    it('joins player names and sums what was received', async () => {
         server.use(http.get(`${API}/payments/tournaments/t1`, () => HttpResponse.json({
             data: [
-                pay('a', 'paid', 500, { registrationId: 'r1', razorpayPaymentId: 'pay_a' }),
+                pay('a', 'paid', 500, { registrationId: 'r1', gatewayPaymentId: 'pay_a' }),
                 pay('b', 'paid', 800, { registrationId: 'r2', playerId: 'p2' }),
                 pay('c', 'created', 500), // no registration yet: name comes from the player's other entry
                 pay('d', 'failed', 500, { playerId: 'p404' }), // unknown player: falls back to the ID
@@ -44,10 +44,12 @@ describe('PaymentsSection', () => {
         renderSection();
 
         const summary = await screen.findByRole('region', { name: 'Payment summary' });
-        expect(within(summary).getByText('₹1,300')).toBeInTheDocument(); // you receive
-        expect(within(summary).getByText('₹1,361.36')).toBeInTheDocument(); // players paid
-        expect(within(summary).getByText('₹61.36')).toBeInTheDocument(); // fees and GST
-        expect(within(summary).getByText('2')).toBeInTheDocument(); // not completed
+        expect(within(summary).getByText('Received').nextSibling).toHaveTextContent('₹1,300');
+        expect(within(summary).getByText('From 2 paid entries')).toBeInTheDocument();
+        expect(within(summary).getByText('Refund due').nextSibling).toHaveTextContent('0');
+        expect(within(summary).getByText('Not completed').nextSibling).toHaveTextContent('2');
+        expect(within(summary).queryByText('Fees and GST')).not.toBeInTheDocument();
+        expect(within(summary).queryByText('Players paid')).not.toBeInTheDocument();
         expect(within(summary).getByText('1 checkout started · 1 failed')).toBeInTheDocument();
 
         expect(await screen.findByRole('button', { name: /Sanya Gupta/ })).toBeInTheDocument();
@@ -55,8 +57,10 @@ describe('PaymentsSection', () => {
         expect(screen.getByRole('button', { name: /p404/ })).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole('button', { name: /Sanya Gupta/ }));
-        expect(screen.getByText('Gateway fee (2% of total)').nextSibling).toHaveTextContent('₹16');
-        expect(screen.getByRole('button', { name: 'Copy order ID' })).toBeInTheDocument();
+        const row = screen.getByRole('button', { name: /Sanya Gupta/ }).closest('li')!;
+        expect(row).not.toHaveTextContent(/fee|GST/i);
+        expect(within(row).getByText('Cashfree')).toBeInTheDocument();
+        expect(within(row).getByRole('button', { name: 'Copy order ID' })).toBeInTheDocument();
     });
 
     // LAUNCH-AUDIT H13: a paid entry that was rejected or cancelled is owed its money back.
@@ -69,7 +73,7 @@ describe('PaymentsSection', () => {
         await userEvent.click(await screen.findByRole('button', { name: /^Refund due/ }));
         expect(screen.queryByRole('button', { name: /Sanya Gupta/ })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole('button', { name: /Aditya Rao/ }));
-        expect(screen.getByText(/Kria refunds this through Razorpay/)).toBeInTheDocument();
+        expect(screen.getByText(/Kria refunds this through Cashfree, and it shows Refunded once done\./)).toBeInTheDocument();
     });
 
     it('says the load failed instead of showing an empty list', async () => {

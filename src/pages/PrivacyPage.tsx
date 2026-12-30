@@ -22,7 +22,7 @@ export default function PrivacyPage() {
                 <li><b>Entries and results:</b> the categories you enter, the skill level you choose, and a snapshot of your age, gender and phone number for the organiser. Also your entry's status, your team and auction result, and your matches, scores, ranks, titles and awards.</li>
                 <li><b>Messages:</b> support messages you send us, and the email address we reply to.</li>
                 <li><b>Notifications:</b> if you allow notifications, a token that lets us send them to your phone.</li>
-                <li><b>Payments:</b> when you pay an entry fee on the website, the payment record: the amount, the fees, the order and payment IDs, its status, and the entry details sent with it: your name, phone number, age, gender, photo and skill level. Razorpay handles your card, UPI or bank details. We never see or store them.</li>
+                <li><b>Payments:</b> when you pay an entry fee on the organiser's form on kria.club, the payment record: the amount, the order and payment IDs, its status, and the entry details sent with it: your name, phone number, age, gender, photo and skill level. Cashfree handles your card, UPI or bank details. We never see or store them.</li>
                 <li><b>Organisers:</b> your name, email and phone, and the tournaments, venues, teams and staff you add.</li>
                 <li><b>Technical logs:</b> our server records each request: the time, the IP address, your account, what was requested and the details sent with it, except passwords, sign-in codes and tokens. We use them to keep Kria working and secure.</li>
             </ul>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
                 <li><b>Cloudflare R2</b> stores profile photos and tournament images.</li>
                 <li><b>Google</b> provides Google sign-in, sends our emails, and delivers push notifications (Firebase Cloud Messaging).</li>
                 <li><b>Expo</b> delivers push notifications and app updates to the app.</li>
-                <li><b>Razorpay</b> takes payments on the website.</li>
+                <li><b>Cashfree</b> takes payments on the website.</li>
                 <li><b>Netlify</b> hosts the website.</li>
                 <li><b>Our cloud server provider</b> runs the Kria server.</li>
             </ul>
@@ -67,9 +67,9 @@ export default function PrivacyPage() {
 
             <h2>Payments</h2>
             <p>
-                The Kria app takes no payment. Where a category has an entry fee, you register and pay on the website, through
-                the organiser. Razorpay processes the payment, and receives your name, email address and phone number to do so.
-                Razorpay's own privacy policy covers what it does with your payment details.
+                The Kria app takes no payment. Entries for paid categories are made on the organiser's form on kria.club. You pay
+                the entry fee, with nothing added, through Cashfree to Kria. Cashfree receives your name, email address and phone
+                number to process the payment. Cashfree's own privacy policy covers what it does with your payment details.
             </p>
 
             <h2>How long we keep it</h2>

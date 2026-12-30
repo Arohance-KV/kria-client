@@ -37,8 +37,8 @@ export default function TermsPage() {
 
             <h2>Entries and fees</h2>
             <p>
-                Some categories have an entry fee. Paid entries are made on the website, through the organiser, not in the app.
-                The fee you pay includes payment and platform charges, which are shown before you pay.
+                Some categories have an entry fee. Entries for paid categories are made on the organiser's form on kria.club, not
+                in the app. You pay the entry fee, with nothing added, through Cashfree to Kria.
             </p>
             <p>
                 If an organiser rejects your paid entry, or calls off the tournament, your payment is refunded to the way you paid.

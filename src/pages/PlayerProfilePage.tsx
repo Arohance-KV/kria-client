@@ -460,7 +460,7 @@ const PlayerProfilePage = () => {
                                                     <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400">
                                                         {inv.category?.name && <span>Category: {inv.category.name}</span>}
                                                         <span className="text-gray-600">|</span>
-                                                        <span>Order: {inv.razorpayOrderId}</span>
+                                                        <span>Order: {inv.gatewayOrderId}</span>
                                                     </div>
                                                     <div className="flex items-center gap-2 mt-1">
                                                         <Badge variant="outline" className="px-2 py-0.5 text-[10px] uppercase font-bold text-emerald-400 border-emerald-400/20 bg-emerald-400/10">

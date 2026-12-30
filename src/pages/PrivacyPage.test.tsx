@@ -27,9 +27,17 @@ describe('PrivacyPage', () => {
 
     it('names the payment processor, the minimum age and how long notifications are kept', () => {
         renderIt();
-        expect(screen.getAllByText(/Razorpay/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/Cashfree/).length).toBeGreaterThan(0);
+        expect(document.body.textContent).not.toContain('Razorpay');
         expect(screen.getAllByText(/13/).length).toBeGreaterThan(0);
         expect(screen.getByText(/90 days/)).toBeInTheDocument();
+    });
+
+    it("says a paid entry is made on the organiser's form, and what Cashfree receives", () => {
+        renderIt();
+        expect(screen.getByText(/Entries for paid categories are made on the organiser's form on kria\.club/)).toBeInTheDocument();
+        expect(screen.getByText(/the entry fee, with nothing added, through Cashfree to Kria/)).toBeInTheDocument();
+        expect(screen.getByText(/Cashfree receives your name, email address and phone number/)).toBeInTheDocument();
     });
 
     // Final review #1: entry lists, the auction screen and rosters are public (only the phone is dropped).

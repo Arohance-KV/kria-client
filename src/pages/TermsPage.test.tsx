@@ -24,6 +24,14 @@ describe('TermsPage', () => {
         expect(screen.getByText(/Bengaluru/)).toBeInTheDocument();
     });
 
+    it('charges the entry fee with nothing added, through Cashfree', () => {
+        renderIt();
+        expect(screen.getByText(/Entries for paid categories are made on the organiser's form on kria\.club/)).toBeInTheDocument();
+        expect(screen.getByText(/the entry fee, with nothing added, through Cashfree to Kria/)).toBeInTheDocument();
+        expect(document.body.textContent).not.toContain('Razorpay');
+        expect(document.body.textContent).not.toContain('platform charges');
+    });
+
     // Final review #9: refunds are flagged when an entry is rejected or the tournament is called off.
     it('refunds a paid entry when it is rejected or the tournament is called off', () => {
         renderIt();

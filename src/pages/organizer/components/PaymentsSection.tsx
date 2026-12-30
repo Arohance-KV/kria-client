@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { Check, ChevronDown, ChevronRight, Copy } from 'lucide-react';
 import { getTournamentPayments } from '@/api/payment';
+import { GATEWAY_LABEL } from '@/lib/gateways';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchRegistrationsByTournament, Registration } from '@/store/slices/registrationSlice';
 import { cn } from '@/lib/utils';
@@ -11,9 +12,8 @@ import { Avatar, COLHEAD, EmptyState, PageHead, PANEL, ROW, SearchInput, SegTabs
 type PayStatus = 'created' | 'paid' | 'failed' | 'refund_due' | 'refunded';
 type Payment = {
     _id: string; playerId: string; categoryId: string; registrationId?: string;
-    razorpayOrderId: string; razorpayPaymentId?: string;
-    amount: number; baseAmount?: number; feeBreakdown?: { razorpayFee: number; platformFee: number; gst: number };
-    status: PayStatus; createdAt: string;
+    gateway: string; gatewayOrderId: string; gatewayPaymentId?: string;
+    amount: number; status: PayStatus; createdAt: string;
 };
 
 const PAY_STATUS: Record<PayStatus, { label: string; tone: Tone }> = {
@@ -32,7 +32,6 @@ const COLS = 'grid-cols-[minmax(0,1fr)_auto] @5xl:grid-cols-[minmax(0,1.4fr)_7.5
 const WIDE = 'hidden @5xl:block';
 const NARROW = '@5xl:hidden';
 const statusOf = (s: string) => PAY_STATUS[s as PayStatus] ?? { label: s, tone: 'neutral' as Tone };
-const money = (n: number) => Math.round(n * 100) / 100;
 const day = (d: string) => (d ? format(new Date(d), 'd MMM') : '—');
 const playerName = (r: Registration) => [r.profile?.firstName, r.profile?.lastName].filter(Boolean).join(' ');
 
@@ -88,22 +87,20 @@ export default function PaymentsSection({ tournamentId }: { tournamentId: string
     // Paid payments carry their registration; unfinished checkouts don't, so fall back to the player's other entries.
     const rows = (payments ?? []).map(p => {
         const reg = regs.find(r => r._id === p.registrationId) ?? regs.find(r => r.playerId === p.playerId);
-        const base = p.baseAmount ?? p.amount;
         return {
-            ...p, base,
+            ...p,
             name: (reg && playerName(reg)) || p.playerId,
             category: categories.find(c => c._id === p.categoryId)?.name ?? '',
         };
     });
 
     const paid = rows.filter(p => p.status === 'paid');
-    const receive = money(paid.reduce((s, p) => s + p.base, 0));
-    const gross = money(paid.reduce((s, p) => s + p.amount, 0));
+    const received = Math.round(paid.reduce((s, p) => s + p.amount, 0) * 100) / 100;
     const count = (s: PayStatus) => rows.filter(p => p.status === s).length;
 
     const needle = q.trim().toLowerCase();
     const list = rows.filter(p => (tab === 'all' || p.status === tab)
-        && (!needle || [p.name, p.razorpayOrderId, p.razorpayPaymentId].join(' ').toLowerCase().includes(needle)));
+        && (!needle || [p.name, p.gatewayOrderId, p.gatewayPaymentId].join(' ').toLowerCase().includes(needle)));
 
     const head = <PageHead title="Payments" desc="Entry fees players paid online for this tournament. Read-only." />;
 
@@ -121,10 +118,9 @@ export default function PaymentsSection({ tournamentId }: { tournamentId: string
     return (
         <div className="@container space-y-6">
             {head}
-            <section aria-label="Payment summary" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line @4xl:grid-cols-4">
-                <Metric label="You receive" value={inr(receive)} sub={`Entry fees from ${paid.length} paid ${paid.length === 1 ? 'entry' : 'entries'}`} />
-                <Metric label="Players paid" value={inr(gross)} sub="Including fees and GST" />
-                <Metric label="Fees and GST" value={inr(money(gross - receive))} sub="Gateway 2% of total · platform 2% of entry fee · 18% GST" />
+            <section aria-label="Payment summary" className="grid gap-px overflow-hidden rounded-xl border border-line bg-line @2xl:grid-cols-3">
+                <Metric label="Received" value={inr(received)} sub={`From ${paid.length} paid ${paid.length === 1 ? 'entry' : 'entries'}`} />
+                <Metric label="Refund due" value={count('refund_due')} sub="Paid entries to refund" />
                 <Metric label="Not completed" value={count('created') + count('failed')} sub={`${count('created')} checkout started · ${count('failed')} failed`} />
             </section>
 
@@ -149,10 +145,6 @@ export default function PaymentsSection({ tournamentId }: { tournamentId: string
                                 <ul className="divide-y divide-line">
                                     {list.map(p => {
                                         const isOpen = open === p._id;
-                                        const fb = p.feeBreakdown;
-                                        const lines: [string, number][] = fb
-                                            ? [['Gateway fee (2% of total)', fb.razorpayFee], ['Platform fee (2% of entry fee)', fb.platformFee], ['GST on fees (18%)', fb.gst]]
-                                            : [['Fees and GST', money(p.amount - p.base)]];
                                         return (
                                             <li key={p._id}>
                                                 <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : p._id)}
@@ -168,38 +160,29 @@ export default function PaymentsSection({ tournamentId }: { tournamentId: string
                                                         </span>
                                                     </span>
                                                     <span className="text-right text-[13.5px] tabular-nums text-fg">
-                                                        {inr(p.amount)}<small className="block text-xs text-fg-subtle">{inr(p.base)} entry fee</small>
+                                                        {inr(p.amount)}
                                                     </span>
                                                     <span className={WIDE}><ToneBadge {...statusOf(p.status)} /></span>
                                                     <span className={cn(WIDE, 'text-[13.5px] tabular-nums text-fg-muted')}>{day(p.createdAt)}</span>
-                                                    <span className={cn(WIDE, 'truncate font-mono text-[12.5px] text-fg-subtle')}>{p.razorpayOrderId}</span>
+                                                    <span className={cn(WIDE, 'truncate font-mono text-[12.5px] text-fg-subtle')}>{p.gatewayOrderId}</span>
                                                     <span className={cn(WIDE, 'text-fg-subtle')}>
                                                         {isOpen ? <ChevronDown aria-hidden className="h-4 w-4" /> : <ChevronRight aria-hidden className="h-4 w-4" />}
                                                     </span>
                                                 </button>
                                                 {isOpen && (
                                                     <div className="grid gap-3 px-4 pb-4 pt-1 sm:px-5">
-                                                        <dl className="grid max-w-[420px] gap-1.5 text-[13px]">
-                                                            {[['Entry fee (you receive)', p.base] as [string, number], ...lines].map(([k, v]) => (
-                                                                <div key={k} className="flex justify-between gap-4">
-                                                                    <dt className="text-fg-muted">{k}</dt><dd className="tabular-nums text-fg">{inr(v)}</dd>
-                                                                </div>
-                                                            ))}
-                                                            <div className="flex justify-between gap-4 border-t border-line pt-1.5 font-semibold">
-                                                                <dt className="text-fg">Player paid</dt><dd className="tabular-nums text-fg">{inr(p.amount)}</dd>
-                                                            </div>
-                                                        </dl>
                                                         <div className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-fg-subtle">
-                                                            <span className="break-all">Order <span className="font-mono">{p.razorpayOrderId}</span> <CopyButton value={p.razorpayOrderId} label="Copy order ID" /></span>
-                                                            {p.razorpayPaymentId && (
-                                                                <span className="break-all">Payment <span className="font-mono">{p.razorpayPaymentId}</span> <CopyButton value={p.razorpayPaymentId} label="Copy payment ID" /></span>
+                                                            <span>{GATEWAY_LABEL[p.gateway] ?? p.gateway}</span>
+                                                            <span className="break-all">Order <span className="font-mono">{p.gatewayOrderId}</span> <CopyButton value={p.gatewayOrderId} label="Copy order ID" /></span>
+                                                            {p.gatewayPaymentId && (
+                                                                <span className="break-all">Payment <span className="font-mono">{p.gatewayPaymentId}</span> <CopyButton value={p.gatewayPaymentId} label="Copy payment ID" /></span>
                                                             )}
                                                         </div>
                                                         {p.status === 'created' && (
                                                             <p className="text-[12.5px] text-fg-subtle">The player opened checkout but didn't finish paying. No money was taken.</p>
                                                         )}
                                                         {p.status === 'refund_due' && (
-                                                            <p className="text-[12.5px] text-fg-subtle">The entry was rejected or the tournament cancelled. Kria refunds this through Razorpay, and it shows Refunded once done.</p>
+                                                            <p className="text-[12.5px] text-fg-subtle">The entry was rejected or the tournament cancelled. Kria refunds this through {GATEWAY_LABEL[p.gateway] ?? p.gateway}, and it shows Refunded once done.</p>
                                                         )}
                                                     </div>
                                                 )}
