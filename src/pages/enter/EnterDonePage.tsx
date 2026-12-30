@@ -17,6 +17,7 @@ export default function EnterDonePage() {
     const [order, setOrder] = useState<OrderStatusView | null>(null);
     const [unknown, setUnknown] = useState(!orderId);
     const [gaveUp, setGaveUp] = useState(false);
+    const [round, setRound] = useState(0); // "Check again" starts a new one
     usePageTitle('Your entry · Kria');
 
     useEffect(() => {
@@ -34,7 +35,9 @@ export default function EnterDonePage() {
                 if (next.status !== 'pending') return;
             } catch (err) {
                 if (left) return;
-                if ((err as { response?: { status?: number } }).response?.status === 404) return setUnknown(true);
+                // The server refuses this order id (not a slow-down): asking again won't help.
+                const status = (err as { response?: { status?: number } }).response?.status;
+                if (status && status >= 400 && status < 500 && status !== 429) return setUnknown(true);
             }
             if (checks < MAX_CHECKS) timer = setTimeout(check, EVERY_MS);
             else setGaveUp(true);
@@ -44,7 +47,12 @@ export default function EnterDonePage() {
             left = true;
             clearTimeout(timer);
         };
-    }, [orderId]);
+    }, [orderId, round]);
+
+    const checkAgain = () => {
+        setGaveUp(false);
+        setRound(r => r + 1);
+    };
 
     let body: React.ReactNode;
     if (unknown) {
@@ -76,10 +84,17 @@ export default function EnterDonePage() {
             </>
         );
     } else {
+        // Also where a player lands who closed the payment window, so there's always a way back.
         body = (
-            <p className="muted">
-                {gaveUp ? "Still waiting for your bank. We'll email you once your entry is in." : 'Checking your payment'}
-            </p>
+            <div className="stepcard">
+                <p className="muted">
+                    {gaveUp
+                        ? "We haven't had your payment yet. If you paid, we'll email you once your entry is in. If you closed the payment window, go back to the form to pay."
+                        : 'Checking your payment'}
+                </p>
+                {gaveUp && <button className="btn pri" type="button" onClick={checkAgain}>Check again</button>}
+                <Link className="lnk" to={`/enter/${formId}`}>Back to the form</Link>
+            </div>
         );
     }
 

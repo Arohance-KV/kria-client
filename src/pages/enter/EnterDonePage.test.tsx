@@ -12,7 +12,7 @@ const refuse = (message: string, status: number) => HttpResponse.json({ success:
 const ORDER = { status: 'paid', formId: 'f1', tournamentName: 'Monsoon Smash', categoryName: "Women's singles", amount: 600 };
 const paid = () => ok(ORDER);
 const pending = () => ok({ ...ORDER, status: 'pending' });
-const STILL_WAITING = "Still waiting for your bank. We'll email you once your entry is in.";
+const STILL_WAITING = "We haven't had your payment yet. If you paid, we'll email you once your entry is in. If you closed the payment window, go back to the form to pay.";
 const NOT_FOUND = "We couldn't find this payment.";
 
 let asked: string[];
@@ -149,5 +149,51 @@ describe('Registration form return page', () => {
         unmount();
         await pass(30000);
         expect(asked).toHaveLength(2);
+    });
+
+    // Closing Cashfree's window leaves the order pending: the page must not dead-end.
+    it('links back to the form while checking', async () => {
+        replies(pending);
+        renderIt();
+        await waitFor(() => expect(asked).toHaveLength(1));
+        expect(screen.getByText('Checking your payment')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to the form' })).toHaveAttribute('href', '/enter/f1');
+        expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
+    });
+
+    it('keeps the link back to the form after giving up', async () => {
+        replies(pending);
+        renderIt();
+        await askedTimes(20);
+        expect(await screen.findByText(STILL_WAITING)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Back to the form' })).toHaveAttribute('href', '/enter/f1');
+    });
+
+    it('starts a fresh round of 20 checks on Check again', async () => {
+        replies(pending);
+        renderIt();
+        await askedTimes(20);
+        const again = await screen.findByRole('button', { name: 'Check again' });
+        await act(async () => { again.click(); });
+        expect(screen.getByText('Checking your payment')).toBeInTheDocument();
+        await askedTimes(40);
+        expect(await screen.findByText(STILL_WAITING)).toBeInTheDocument();
+        await pass(30000);
+        expect(asked).toHaveLength(40);
+    });
+
+    it('gives up at once on an order id the server refuses', async () => {
+        replies(() => refuse('Invalid order id', 422));
+        renderIt();
+        expect(await screen.findByRole('heading', { name: NOT_FOUND })).toBeInTheDocument();
+        await pass(10000);
+        expect(asked).toHaveLength(1);
+    });
+
+    it('keeps checking when it is told to slow down', async () => {
+        replies(() => refuse('Too many requests', 429), paid);
+        renderIt();
+        await askedTimes(2);
+        expect(await screen.findByRole('heading', { name: "You're in" })).toBeInTheDocument();
     });
 });
