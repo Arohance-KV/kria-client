@@ -1,7 +1,7 @@
 // The public registration form of a paid category: prove the email with a code,
 // give your details, pay the entry fee. No Kria account or login needed.
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { serverMessage } from '@/api/axios';
 import {
     getPublicForm, sendFormCode, startFormOrder, verifyFormCode,
@@ -202,6 +202,8 @@ export default function EnterPage() {
                                 <span>My parent or guardian agrees. Players under 18 need their OK to use Kria and enter tournaments.</span>
                             </label>
                         )}
+                        {/* LAUNCH-AUDIT B8: paying can make an account. New tab: leaving would lose the form. */}
+                        <p className="muted">By paying, you agree to Kria's <Link className="lnk" to="/terms" target="_blank" rel="noopener noreferrer">Terms of use</Link> and <Link className="lnk" to="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link>.</p>
                         <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : `Pay ${inr(category.registrationFee)}`}</button>
                         {errorLine}
                     </form>

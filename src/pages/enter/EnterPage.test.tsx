@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -120,6 +120,11 @@ describe('Public registration form', () => {
         await fillNames(user);
         await fillBirth(user, '2000-01-01');
         expect(screen.queryByRole('checkbox')).toBeNull();
+        // The footer links the same pages: look inside the agreement line itself.
+        const agreement = screen.getByText(/By paying, you agree/);
+        expect(agreement).toHaveTextContent("By paying, you agree to Kria's Terms of use and Privacy policy.");
+        expect(within(agreement).getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms');
+        expect(within(agreement).getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
         await pay(user);
 
         expect(await screen.findByText('at /enter/f1/done?order_id=kria_1')).toBeInTheDocument();
