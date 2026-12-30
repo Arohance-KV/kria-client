@@ -63,6 +63,17 @@ describe('PaymentsSection', () => {
         expect(within(row).getByRole('button', { name: 'Copy order ID' })).toBeInTheDocument();
     });
 
+    // "created" only means no payment has been confirmed: the money may still be on its way.
+    it("doesn't claim that no money was taken on an unfinished checkout", async () => {
+        server.use(http.get(`${API}/payments/tournaments/t1`, () => HttpResponse.json({
+            data: [pay('a', 'created', 500, { registrationId: 'r1' })],
+        })));
+        renderSection();
+
+        await userEvent.click(await screen.findByRole('button', { name: /Aditya Rao/ }));
+        expect(screen.getByText("The player opened checkout but didn't finish paying. No payment confirmed yet.")).toBeInTheDocument();
+    });
+
     // LAUNCH-AUDIT H13: a paid entry that was rejected or cancelled is owed its money back.
     it('shows a refund due, with its own tab and what happens next', async () => {
         server.use(http.get(`${API}/payments/tournaments/t1`, () => HttpResponse.json({

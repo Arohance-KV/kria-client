@@ -179,7 +179,7 @@ export default function PaymentsSection({ tournamentId }: { tournamentId: string
                                                             )}
                                                         </div>
                                                         {p.status === 'created' && (
-                                                            <p className="text-[12.5px] text-fg-subtle">The player opened checkout but didn't finish paying. No money was taken.</p>
+                                                            <p className="text-[12.5px] text-fg-subtle">The player opened checkout but didn't finish paying. No payment confirmed yet.</p>
                                                         )}
                                                         {p.status === 'refund_due' && (
                                                             <p className="text-[12.5px] text-fg-subtle">The entry was rejected or the tournament cancelled. Kria refunds this through {GATEWAY_LABEL[p.gateway] ?? p.gateway}, and it shows Refunded once done.</p>

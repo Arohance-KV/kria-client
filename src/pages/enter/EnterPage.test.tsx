@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -206,6 +206,20 @@ describe('Public registration form', () => {
         expect(orderCalls).toBe(1);
     });
 
+    it('sends one order when the form is submitted twice before the page redraws', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await fillNames(user);
+        await fillBirth(user, '2000-01-01');
+        const form = screen.getByRole('button', { name: 'Pay ₹600' }).closest('form')!;
+        // One act: no render between the two, so only a guard that isn't state can stop the second.
+        act(() => { form.requestSubmit(); form.requestSubmit(); });
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(orderCalls).toBe(1);
+    });
+
     it('asks for the guardian tick for a 15-year-old and blocks under 13', async () => {
         handlers();
         const user = userEvent.setup();
@@ -298,17 +312,22 @@ describe('Public registration form', () => {
         expect(bodies.order).toMatchObject({ dateOfBirth: '2000-01-01', gender: 'female' });
     });
 
-    it('stops at "You\'re already in"', async () => {
+    const ENTERED = 'You already have an entry in this category.';
+    const ENTERED_NEXT = 'See its status in the Kria app.';
+
+    // Also shown to rejected and withdrawn entrants, so it claims no place.
+    it('stops when the player already has an entry', async () => {
         handlers({ verified: { formToken: 'token-4', alreadyEntered: true, account: { firstName: 'Meera' } } });
         const user = userEvent.setup();
         renderIt();
         await toDetails(user);
-        expect(await screen.findByRole('heading', { name: "You're already in" })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: ENTERED })).toBeInTheDocument();
+        expect(screen.getByText(ENTERED_NEXT)).toBeInTheDocument();
         expect(screen.queryByLabelText('First name')).toBeNull();
         expect(screen.queryByRole('button', { name: /Pay/ })).toBeNull();
     });
 
-    it('says "You\'re already in" in place when Pay finds the money already taken', async () => {
+    it('says so in place when Pay finds the money already taken', async () => {
         handlers({ order: () => ok({ alreadyEntered: true }) });
         const user = userEvent.setup();
         renderIt();
@@ -316,7 +335,8 @@ describe('Public registration form', () => {
         await fillNames(user);
         await fillBirth(user, '2000-01-01');
         await pay(user);
-        expect(await screen.findByRole('heading', { name: "You're already in" })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: ENTERED })).toBeInTheDocument();
+        expect(screen.getByText(ENTERED_NEXT)).toBeInTheDocument();
         expect(loadSpy).not.toHaveBeenCalled();
         expect(screen.queryByText(/^at /)).toBeNull();
     });

@@ -1,6 +1,6 @@
 // The public registration form of a paid category: prove the email with a code,
 // give your details, pay the entry fee. No Kria account or login needed.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { serverMessage } from '@/api/axios';
 import {
@@ -37,6 +37,7 @@ export default function EnterPage() {
     const [details, setDetails] = useState(EMPTY);
     const [consent, setConsent] = useState(false);
     const [busy, setBusy] = useState(false);
+    const running = useRef(false); // the guard itself: two submits can land before `busy` redraws
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     usePageTitle(form ? `Enter ${form.tournament.name} · Kria` : 'Enter a tournament · Kria');
@@ -51,7 +52,8 @@ export default function EnterPage() {
     });
 
     const run = async (work: () => Promise<void>) => {
-        if (busy) return;
+        if (running.current) return;
+        running.current = true;
         setBusy(true);
         setError('');
         setNotice('');
@@ -62,6 +64,7 @@ export default function EnterPage() {
             if (message === TIMED_OUT) { setStep('email'); setCode(''); setVerified(null); }
             setError(message);
         }
+        running.current = false;
         setBusy(false);
     };
 
@@ -229,8 +232,8 @@ export default function EnterPage() {
 
                 {step === 'entered' && (
                     <div className="stepcard" role="status">
-                        <h2 className="d" style={{ fontSize: 48 }}>You're already in</h2>
-                        <p className="muted">{email} has an entry in this category.</p>
+                        <h2 className="d" style={{ fontSize: 48 }}>You already have an entry in this category.</h2>
+                        <p className="muted">See its status in the Kria app.</p>
                     </div>
                 )}
             </>

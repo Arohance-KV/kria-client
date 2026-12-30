@@ -26,7 +26,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy   = "default-src 'self'; script-src 'self' https://sdk.cashfree.com https://*.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.kria.club wss://api.kria.club https://nominatim.openstreetmap.org https://sdk.cashfree.com https://*.cashfree.com; frame-src https://sdk.cashfree.com https://*.cashfree.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    Content-Security-Policy   = "default-src 'self'; script-src 'self' https://sdk.cashfree.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.kria.club wss://api.kria.club https://nominatim.openstreetmap.org https://sdk.cashfree.com https://*.cashfree.com; frame-src https://sdk.cashfree.com https://*.cashfree.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
     Strict-Transport-Security = "max-age=31536000"
     X-Content-Type-Options    = "nosniff"
     Referrer-Policy           = "strict-origin-when-cross-origin"
