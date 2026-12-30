@@ -3,7 +3,7 @@ import { SiteLayout } from './SiteLayout';
 import { usePageTitle } from './usePageTitle';
 
 /** When the privacy policy and terms last changed. Update it with the text. */
-export const LEGAL_EFFECTIVE = '29 December 2026';
+export const LEGAL_EFFECTIVE = '30 December 2026';
 export const LEGAL_EMAIL = 'info@arohance.com';
 
 /** The privacy policy and terms (LAUNCH-AUDIT B8): one long-read layout. */

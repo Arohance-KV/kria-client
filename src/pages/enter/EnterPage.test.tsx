@@ -238,6 +238,25 @@ describe('Public registration form', () => {
         expect(orderCalls).toBe(0);
     });
 
+    const ACCOUNT_LINE = 'Paying makes a Kria account for asha@kria.test. Sign in to the Kria app with this email and a code.';
+
+    it('tells a new player that paying makes an account', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        expect(await screen.findByText(ACCOUNT_LINE)).toBeInTheDocument();
+    });
+
+    it('says nothing about a new account to a player who has one', async () => {
+        handlers({ verified: { formToken: 'token-2', alreadyEntered: false, account: { firstName: 'Meera' } } });
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await screen.findByLabelText('First name');
+        expect(screen.queryByText(/Paying makes a Kria account/)).toBeNull();
+    });
+
     it('fills in an existing account and shows its date of birth and gender read-only', async () => {
         handlers({
             verified: {

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { LegalPage, Mail } from '@/site/LegalPage';
 
 // LAUNCH-AUDIT B8. Every fact here is what the server and the app actually do
-// (2026-12-29). Change the text when the code changes: Sentry, for one, isn't
+// (2026-12-30). Change the text when the code changes: Sentry, for one, isn't
 // on yet and isn't listed.
 
 export default function PrivacyPage() {
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
                 <li><b>Entries and results:</b> the categories you enter, the skill level you choose, and a snapshot of your age, gender and phone number for the organiser. Also your entry's status, your team and auction result, and your matches, scores, ranks, titles and awards.</li>
                 <li><b>Messages:</b> support messages you send us, and the email address we reply to.</li>
                 <li><b>Notifications:</b> if you allow notifications, a token that lets us send them to your phone.</li>
-                <li><b>Payments:</b> when you pay an entry fee on the organiser's form on kria.club, the payment record: the amount, the order and payment IDs, its status, and the entry details sent with it: your name, phone number, age, gender, photo and skill level. Cashfree handles your card, UPI or bank details. We never see or store them.</li>
+                <li><b>Payments:</b> when you pay an entry fee on the organiser's form on kria.club, the payment record: the amount, the order and payment IDs, its status, and the entry details sent with it: your name, phone number, age, gender, photo and skill level. Cashfree handles your card, UPI or bank details. We never see or store them. If you pay with an email that has no Kria account, we make one for it with the name, phone number, date of birth and gender you enter on the form.</li>
                 <li><b>Organisers:</b> your name, email and phone, and the tournaments, venues, teams and staff you add.</li>
                 <li><b>Technical logs:</b> our server records each request: the time, the IP address, your account, what was requested and the details sent with it, except passwords, sign-in codes and tokens. We use them to keep Kria working and secure.</li>
             </ul>
@@ -69,7 +69,8 @@ export default function PrivacyPage() {
             <p>
                 The Kria app takes no payment. Entries for paid categories are made on the organiser's form on kria.club. You pay
                 the entry fee, with nothing added, through Cashfree to Kria. Cashfree receives your name, email address and phone
-                number to process the payment. Cashfree's own privacy policy covers what it does with your payment details.
+                number to process the payment. Cashfree's own privacy policy covers what it does with your payment details. The form page loads Cashfree's script
+                from Cashfree when it opens.
             </p>
 
             <h2>How long we keep it</h2>

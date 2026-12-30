@@ -14,7 +14,7 @@ describe('PrivacyPage', () => {
         expect(screen.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
         expect(screen.getAllByText(/Arohance Tech/).length).toBeGreaterThan(0);
         expect(screen.queryAllByText(/Kria Sports/)).toHaveLength(0);
-        expect(screen.getByText(/29 December 2026/)).toBeInTheDocument();
+        expect(screen.getByText(/30 December 2026/)).toBeInTheDocument();
         expect(document.title).toBe('Privacy policy · Kria');
     });
 
@@ -54,6 +54,13 @@ describe('PrivacyPage', () => {
         expect(screen.getByText(/the entry details sent with it: your name, phone number, age, gender, photo and skill level/)).toBeInTheDocument();
         expect(screen.getByText(/your account, what was requested and the details sent with it/)).toBeInTheDocument();
         expect(screen.getByText(/Payment records, with the entry details they hold, are kept/)).toBeInTheDocument();
+    });
+
+    // The registration form makes accounts, and its page loads the gateway's script.
+    it('says the form can make an account, and loads the Cashfree script', () => {
+        renderIt();
+        expect(screen.getByText(/If you pay with an email that has no Kria account, we make one for it with the name, phone number, date of birth and gender you enter on the form\./)).toBeInTheDocument();
+        expect(screen.getByText(/The form page loads Cashfree's script from Cashfree when it opens\./)).toBeInTheDocument();
     });
 
     // Deletion renames a player's entries and drops phone and photo, but keeps the rest (accountDeletion.service).

@@ -210,6 +210,7 @@ export default function EnterPage() {
                                 <span>My parent or guardian agrees. Players under 18 need their OK to use Kria and enter tournaments.</span>
                             </label>
                         )}
+                        {!account && <p className="muted">Paying makes a Kria account for {email}. Sign in to the Kria app with this email and a code.</p>}
                         {/* LAUNCH-AUDIT B8: paying can make an account. New tab: leaving would lose the form. */}
                         <p className="muted">By paying, you agree to Kria's <Link className="lnk" to="/terms" target="_blank" rel="noopener noreferrer">Terms of use</Link> and <Link className="lnk" to="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link>.</p>
                         <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : `Pay ${inr(category.registrationFee)}`}</button>
