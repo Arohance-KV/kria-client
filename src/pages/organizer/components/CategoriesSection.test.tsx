@@ -156,6 +156,30 @@ describe('CategoriesSection', () => {
         expect(screen.queryByText('No categories yet')).not.toBeInTheDocument();
     });
 
+    it('offers Registration form only on paid categories', async () => {
+        setup([
+            cat(),
+            cat({ _id: 'c2', name: 'Free Singles', isPaidRegistration: false }),
+            cat({ _id: 'c3', name: 'Zero Fee Singles', registrationFee: 0 }),
+        ]);
+        server.use(http.get(`${API}/forms/categories/c1`, () => envelope(null)));
+        const user = userEvent.setup();
+
+        for (const name of ['Free Singles', 'Zero Fee Singles']) {
+            await user.click(await screen.findByRole('button', { name: `More actions for ${name}` }));
+            expect(screen.getByRole('menuitem', { name: 'Delete category' })).toBeInTheDocument();
+            expect(screen.queryByRole('menuitem', { name: 'Registration form' })).not.toBeInTheDocument();
+            await user.keyboard('{Escape}');
+        }
+        await user.click(screen.getByRole('button', { name: "More actions for Men's Singles Open" }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Registration form' }));
+
+        const drawer = screen.getByRole('dialog', { name: 'Registration form' });
+        expect(await within(drawer).findByRole('button', { name: 'Publish form' })).toBeInTheDocument();
+        await user.click(within(drawer).getByRole('button', { name: 'Close' }));
+        expect(screen.queryByRole('dialog', { name: 'Registration form' })).not.toBeInTheDocument();
+    });
+
     it('leaves only analytics when the tournament is locked', async () => {
         setup([cat({ status: 'ongoing' }), cat({ _id: 'c2', name: "Women's Doubles", status: 'completed' })], true);
 

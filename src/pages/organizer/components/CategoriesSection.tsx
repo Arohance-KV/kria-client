@@ -1,7 +1,7 @@
 // Categories: the list with one "next step" per category, row menus, the sport's
 // create/edit form in a drawer, and analytics & awards.
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Loader2, Pencil, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react';
+import { AlertCircle, Link, Loader2, Pencil, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import {
     Category,
@@ -22,6 +22,7 @@ import {
     CHOICE, COLHEAD, ConfirmBar, Dialog, Drawer, EmptyState, FormGroup, MoreMenu, Notice, PageHead, PANEL, ROW, Segmented, Spinner, useReadOnly, useSectionNav,
 } from '../ui';
 import CategoryAnalyticsModal from './CategoryAnalyticsModal';
+import RegistrationFormDrawer from './RegistrationFormDrawer';
 
 type Cat = Category & { cricketConfig?: { overs?: number; playersPerTeam?: number } };
 
@@ -54,7 +55,8 @@ const earlierStages = (status: string) => {
 };
 
 const teamLeagueStep = (c: Cat) => c.bracketType === 'team_league' && ['auction', 'groups_configured'].includes(c.status);
-const feeOf = (c: Cat) => (c.isPaidRegistration && c.registrationFee > 0 ? inr(c.registrationFee) : 'Free');
+const isPaid = (c: Cat) => c.isPaidRegistration && c.registrationFee > 0;
+const feeOf = (c: Cat) => (isPaid(c) ? inr(c.registrationFee) : 'Free');
 const matchLine = (c: Cat) => {
     if (c.bracketType === 'team_league') {
         const n = c.teamLeagueConfig?.subTeamSlots?.length ?? 0;
@@ -91,6 +93,7 @@ export default function CategoriesSection({ tournamentId, sports }: Props) {
     const [errorAt, setErrorAt] = useState<string | null>(null);
     const [stageFor, setStageFor] = useState<Cat | null>(null);
     const [analyticsFor, setAnalyticsFor] = useState<Cat | null>(null);
+    const [formFor, setFormFor] = useState<Cat | null>(null);
 
     // Sports this tournament can create categories for.
     const creatable = sports.filter(s => sportRegistry.get(s)?.categoryForm);
@@ -224,6 +227,7 @@ export default function CategoriesSection({ tournamentId, sports }: Props) {
                                                 <MoreMenu label={`More actions for ${c.name}`} items={[
                                                     ...(canEdit ? [{ label: 'Edit', icon: Pencil, onSelect: () => setForm({ category: c }) }] : []),
                                                     ...(hasAwards ? [{ label: 'Analytics & awards', icon: Trophy, onSelect: () => setAnalyticsFor(c) }] : []),
+                                                    ...(!readOnly && isPaid(c) ? [{ label: 'Registration form', icon: Link, onSelect: () => setFormFor(c) }] : []),
                                                     ...(readOnly ? [] : [
                                                         ...(earlierStages(c.status).length ? [{ label: 'Move to an earlier stage…', icon: RotateCcw, onSelect: () => setStageFor(c) }] : []),
                                                         'separator' as const,
@@ -281,6 +285,8 @@ export default function CategoriesSection({ tournamentId, sports }: Props) {
             {stageFor && (
                 <StageDialog category={stageFor} onClose={() => setStageFor(null)} onMoved={() => { setStageFor(null); syncPage(); }} />
             )}
+
+            {formFor && <RegistrationFormDrawer category={formFor} onClose={() => setFormFor(null)} />}
 
             <CategoryAnalyticsModal isOpen={!!analyticsFor} onClose={() => setAnalyticsFor(null)} category={analyticsFor} tournamentId={tournamentId} />
         </div>

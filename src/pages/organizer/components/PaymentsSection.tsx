@@ -35,7 +35,7 @@ const statusOf = (s: string) => PAY_STATUS[s as PayStatus] ?? { label: s, tone: 
 const day = (d: string) => (d ? format(new Date(d), 'd MMM') : '—');
 const playerName = (r: Registration) => [r.profile?.firstName, r.profile?.lastName].filter(Boolean).join(' ');
 
-const CopyButton = ({ value, label }: { value: string; label: string }) => {
+export const CopyButton = ({ value, label }: { value: string; label: string }) => {
     const [copied, setCopied] = useState(false);
     const copy = async () => {
         try {
