@@ -7,6 +7,7 @@ import {
     getPublicForm, sendFormCode, startFormOrder, verifyFormCode,
     type Gender, type PublicForm, type SkillLevel, type VerifyResult,
 } from '@/api/formEntry';
+import { FORMAT, GENDER, matchTypeLabel } from '@/lib/categoryLabels';
 import { inr } from '@/site/home/data';
 import { SiteLayout } from '@/site/SiteLayout';
 import { usePageTitle } from '@/site/usePageTitle';
@@ -133,17 +134,24 @@ export default function EnterPage() {
         const { tournament, category } = form;
         const { venue } = tournament;
         const [start, end] = [day(tournament.startDate), day(tournament.endDate)];
+        // A team league is played in sub-matches, so its own match type says nothing.
+        const matchType = category.bracketType === 'team_league' ? '' : matchTypeLabel(category.matchType);
         body = (
             <>
                 <p className="tag">Tournament entry</p>
                 <h1 className="d ph-h">{tournament.name}</h1>
                 <div className="facts">
                     <p><b>{category.name}</b></p>
+                    <p>{GENDER[category.gender] ?? category.gender}</p>
+                    {category.ageGroup?.label && <p>{category.ageGroup.label}</p>}
+                    {matchType && <p>{matchType}</p>}
+                    <p>{FORMAT[category.bracketType] ?? category.bracketType}</p>
                     <p>Entry fee <b>{inr(category.registrationFee)}</b></p>
                     <p>{start === end ? start : `${start} to ${end}`}</p>
                     <p>{venue.name}, {venue.city}</p>
                     {category.spotsLeft !== null && <p>{category.spotsLeft} {category.spotsLeft === 1 ? 'spot' : 'spots'} left</p>}
                 </div>
+                {matchType === 'Doubles' && <p className="muted">Each partner enters and pays on this form; the organiser pairs you.</p>}
 
                 {step === 'email' && (
                     <form className="stepcard" onSubmit={sendCode}>

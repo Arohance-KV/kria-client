@@ -17,6 +17,7 @@ import {
 import { fetchTournamentCategories as fetchPageCategories } from '../../../store/slices/registrationSlice';
 import { sportRegistry } from '@/sports/registry';
 import { cn } from '@/lib/utils';
+import { FORMAT, GENDER, matchTypeLabel } from '@/lib/categoryLabels';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM, FOCUS, inr, sportLabel, StatusBadge, statusOf } from '../shared';
 import {
     CHOICE, COLHEAD, ConfirmBar, Dialog, Drawer, EmptyState, FormGroup, MoreMenu, Notice, PageHead, PANEL, ROW, Segmented, Spinner, useReadOnly, useSectionNav,
@@ -25,9 +26,6 @@ import CategoryAnalyticsModal from './CategoryAnalyticsModal';
 import RegistrationFormDrawer from './RegistrationFormDrawer';
 
 type Cat = Category & { cricketConfig?: { overs?: number; playersPerTeam?: number } };
-
-const FORMAT: Record<string, string> = { knockout: 'Knockout', league: 'League', hybrid: 'Groups + knockout', team_league: 'Team league' };
-const GENDER: Record<string, string> = { male: 'Men', female: 'Women', mixed: 'Mixed' };
 
 // One forward step per status. auction → Brackets, and team-league categories in
 // auction/groups_configured → Team league, are links rather than actions.
@@ -64,7 +62,7 @@ const matchLine = (c: Cat) => {
     }
     if (c.cricketConfig?.overs) return [`${c.cricketConfig.overs} overs`, c.cricketConfig.playersPerTeam && `${c.cricketConfig.playersPerTeam} a side`].filter(Boolean).join(' · ');
     if (c.matchFormat) {
-        return [c.matchType === 'doubles' ? 'Doubles' : c.matchType === 'singles' ? 'Singles' : '',
+        return [matchTypeLabel(c.matchType),
             c.matchFormat.bestOf && `best of ${c.matchFormat.bestOf}`, c.matchFormat.pointsPerGame && `${c.matchFormat.pointsPerGame} points`].filter(Boolean).join(' · ');
     }
     return '';

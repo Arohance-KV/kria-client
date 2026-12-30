@@ -98,6 +98,37 @@ describe('Public registration form', () => {
         expect(screen.getByText('5 spots left')).toBeInTheDocument();
     });
 
+    // Spec 6.3.1 / 6.6: the public category's facts, and how doubles entries work.
+    const DOUBLES_LINE = 'Each partner enters and pays on this form; the organiser pairs you.';
+
+    it("shows the category's gender, age group, match type and format", async () => {
+        handlers({ form: { ...FORM, category: { ...FORM.category, gender: 'mixed', ageGroup: { label: 'Under 19' }, matchType: 'singles', bracketType: 'hybrid' } } });
+        renderIt();
+        expect(await screen.findByText('Mixed')).toBeInTheDocument();
+        expect(screen.getByText('Under 19')).toBeInTheDocument();
+        expect(screen.getByText('Singles')).toBeInTheDocument();
+        expect(screen.getByText('Groups + knockout')).toBeInTheDocument();
+        expect(screen.queryByText(DOUBLES_LINE)).toBeNull();
+    });
+
+    it('says how partners enter a doubles category', async () => {
+        handlers({ form: { ...FORM, category: { ...FORM.category, matchType: 'doubles' } } });
+        renderIt();
+        expect(await screen.findByText('Doubles')).toBeInTheDocument();
+        expect(screen.getByText('Women')).toBeInTheDocument();
+        expect(screen.getByText('Knockout')).toBeInTheDocument();
+        expect(screen.getByText(DOUBLES_LINE)).toBeInTheDocument();
+    });
+
+    // A team league is played in sub-matches, so its stored match type says nothing.
+    it('calls a team league neither singles nor doubles', async () => {
+        handlers({ form: { ...FORM, category: { ...FORM.category, matchType: 'doubles', bracketType: 'team_league' } } });
+        renderIt();
+        expect(await screen.findByText('Team league')).toBeInTheDocument();
+        expect(screen.queryByText('Doubles')).toBeNull();
+        expect(screen.queryByText(DOUBLES_LINE)).toBeNull();
+    });
+
     it('shows why a closed form takes no entries, and no email field', async () => {
         handlers({ form: { ...FORM, open: false, closedReason: 'This category is full' } });
         renderIt();
