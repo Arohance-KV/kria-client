@@ -347,6 +347,38 @@ describe('Public registration form', () => {
         expect(screen.queryByLabelText('First name')).toBeNull();
     });
 
+    it('lets the player go back and change a mistyped email', async () => {
+        handlers();
+        server.use(http.post(`${API}/forms/f1/verify`, () => refuse('Invalid OTP.')));
+        const user = userEvent.setup();
+        renderIt();
+        await toDetails(user);
+        await screen.findByRole('alert');
+        await user.click(screen.getByRole('button', { name: 'Use a different email' }));
+        const email = screen.getByLabelText('Email');
+        expect(email).toHaveValue('asha@kria.test');
+        expect(screen.queryByRole('alert')).toBeNull();
+        await user.clear(email);
+        await user.type(email, 'asha.rao@kria.test');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        expect(await screen.findByLabelText('Code')).toHaveValue('');
+        expect(bodies.code).toEqual({ email: 'asha.rao@kria.test' });
+    });
+
+    it('keeps only the digits of a pasted code', async () => {
+        handlers();
+        const user = userEvent.setup();
+        renderIt();
+        await user.type(await screen.findByLabelText('Email'), 'asha@kria.test');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        const code = await screen.findByLabelText('Code');
+        await user.click(code);
+        await user.paste(' 123 456');
+        expect(code).toHaveValue('123456');
+        await user.type(code, '7');
+        expect(code).toHaveValue('123456');
+    });
+
     it('shows a wrong code inline and sends a new one on request', async () => {
         handlers();
         server.use(http.post(`${API}/forms/f1/verify`, () => refuse('Invalid OTP.')));

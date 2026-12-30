@@ -81,13 +81,20 @@ export default function EnterPage() {
     const verify = (e: React.FormEvent) => {
         e.preventDefault();
         run(async () => {
-            const result = await verifyFormCode(formId, email, code.trim());
+            const result = await verifyFormCode(formId, email, code);
             const { account } = result;
             setVerified(result);
             setDetails({ ...EMPTY, firstName: account?.firstName ?? '', lastName: account?.lastName ?? '', phone: account?.phone ?? '' });
             setConsent(false);
             setStep(result.alreadyEntered ? 'entered' : 'details');
         });
+    };
+
+    const changeEmail = () => {
+        setStep('email');
+        setCode('');
+        setError('');
+        setNotice('');
     };
 
     const account = verified?.account;
@@ -167,10 +174,12 @@ export default function EnterPage() {
                     <form className="stepcard" onSubmit={verify}>
                         <p className="muted">We sent a 6-digit code to {email}.</p>
                         <label htmlFor="en-code">Code
-                            <input id="en-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
+                            {/* Not maxLength: the browser would cut a pasted " 123 456" short before the spaces are stripped. */}
+                            <input id="en-code" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
                         </label>
                         <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : 'Continue'}</button>
                         <button className="lnk" type="button" disabled={busy} onClick={resend}>Send a new code</button>
+                        <button className="lnk" type="button" disabled={busy} onClick={changeEmail}>Use a different email</button>
                         {notice && <p className="muted" role="status">{notice}</p>}
                         {errorLine}
                     </form>
