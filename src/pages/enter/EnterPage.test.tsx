@@ -160,7 +160,25 @@ describe('Public registration form', () => {
         renderIt();
         expect(await screen.findByRole('heading', { name: 'This category is full' })).toBeInTheDocument();
         expect(screen.queryByLabelText('Email')).toBeNull();
-        expect(screen.queryByText('Monsoon Smash')).toBeNull();
+        // The strip and the collapsed card both name the category (CSS shows one of them).
+        expect(screen.getAllByText("Women's singles").length).toBeGreaterThan(0);
+        expect(screen.getByRole('heading', { level: 1, name: 'Monsoon Smash' })).toBeInTheDocument();
+    });
+
+    it('offers the app on a closed form and hides the steps', async () => {
+        handlers({ form: { ...FORM, open: false, closedReason: 'Entries have closed' } });
+        renderIt();
+        expect(await screen.findByText('Closed')).toBeInTheDocument();
+        expect(screen.getByText('Find other tournaments to play in the Kria app.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Get the Kria app' })).toHaveAttribute('href', '/#get-app');
+        expect(screen.queryByRole('list', { name: 'Steps' })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Women's singles/ })).toBeNull(); // strip isn't expandable here
+    });
+
+    it('says it is loading while the form loads', async () => {
+        server.use(http.get(`${API}/forms/f1`, async () => { await delay('infinite'); return ok(FORM); }));
+        renderIt();
+        expect(screen.getByRole('status')).toHaveTextContent('Loading');
     });
 
     it('says so when the form does not exist', async () => {
@@ -377,6 +395,15 @@ describe('Public registration form', () => {
         expect(screen.getByText(ENTERED_NEXT)).toBeInTheDocument();
         expect(screen.queryByLabelText('First name')).toBeNull();
         expect(screen.queryByRole('button', { name: /Pay/ })).toBeNull();
+    });
+
+    it('offers the app to a player who already has an entry', async () => {
+        handlers({ verified: { formToken: 'token-4', alreadyEntered: true, account: { firstName: 'Meera' } } });
+        const user = userEvent.setup(); renderIt();
+        await toDetails(user);
+        expect(await screen.findByRole('heading', { level: 2, name: ENTERED })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Get the Kria app' })).toHaveAttribute('href', '/#get-app');
+        expect(screen.queryByRole('list', { name: 'Steps' })).toBeNull();
     });
 
     it('says so in place when Pay finds the money already taken', async () => {

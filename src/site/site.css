@@ -681,3 +681,21 @@ html:has(.site){scroll-padding-top:80px}
 .site .en-step-body .en-paybar .btn{flex:none;min-height:56px;padding:0 36px;font-size:17px}
 .site .en-paybar-gw{font-size:13.5px;text-align:left}
 }
+.site .en-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:32px 4px}
+.site .en-state-icon{width:56px;height:56px;border-radius:999px;display:grid;place-items:center;margin-bottom:4px}
+.site .en-state[data-tone=brand] .en-state-icon{background:var(--ort);color:var(--ori)}
+.site .en-state[data-tone=neutral] .en-state-icon{background:var(--s2);color:var(--tx2)}
+.site .en-state[data-tone=danger] .en-state-icon{background:rgba(240,82,95,.14);color:#F26B76}
+.site .en-state-h{font-size:40px;line-height:.95;overflow-wrap:anywhere}
+.site .en-state:has(.en-chip) .en-state-h{font-size:44px}
+.site .en-state > p{margin:0;font-size:15px;color:var(--tx2);max-width:30em}
+.site .en-state .btn{width:100%;max-width:400px;margin-top:8px}
+.site .en-state .lnk{font-size:14px}
+.site .en-state-card{background:var(--s1);border:1px solid var(--l2);border-radius:22px;padding:20px}
+.site .en-chip{display:inline-block;padding:3px 12px}
+.site .en-skel{background:var(--s1);border:1px solid var(--l2);border-radius:22px;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
+.site .en-skel i{display:block;height:14px;border-radius:7px;background:var(--s2)}
+.site .en-skel i:nth-child(1){height:auto;aspect-ratio:2/1;border-radius:14px}
+.site .en-skel i:nth-child(2){width:40%}
+.site .en-skel i:nth-child(3){height:34px;width:80%}
+.site .en-skel i:nth-child(4){width:60%}
