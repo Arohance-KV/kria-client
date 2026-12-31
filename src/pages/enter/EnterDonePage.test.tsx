@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { server } from '@/test/server';
+import { mockMotion } from '@/test/site';
 import EnterDonePage from './EnterDonePage';
 
 const API = 'https://api.kria.club';
@@ -12,7 +14,8 @@ const refuse = (message: string, status: number) => HttpResponse.json({ success:
 const ORDER = { status: 'paid', formId: 'f1', tournamentName: 'Monsoon Smash', categoryName: "Women's singles", amount: 600 };
 const paid = () => ok(ORDER);
 const pending = () => ok({ ...ORDER, status: 'pending' });
-const STILL_WAITING = "We haven't had your payment yet. If you paid, we'll email you once your entry is in. If you closed the payment window, go back to the form to pay.";
+const STILL_WAITING_H = "We haven't had your payment yet";
+const STILL_WAITING = "If you paid, we'll email you once your entry is in. If you closed the payment window, go back to the form to pay.";
 const NOT_FOUND = "We couldn't find this payment.";
 
 let asked: string[];
@@ -55,7 +58,7 @@ describe('Registration form return page', () => {
         expect(screen.getByText('Monsoon Smash')).toBeInTheDocument();
         expect(screen.getByText("Women's singles")).toBeInTheDocument();
         expect(screen.getByText('₹600')).toBeInTheDocument();
-        expect(screen.getByText('Follow the draw in the Kria app.')).toBeInTheDocument();
+        expect(screen.getByText('Follow the draw in the Kria app')).toBeInTheDocument();
         await pass(10000);
         expect(asked).toHaveLength(1);
     });
@@ -82,7 +85,8 @@ describe('Registration form return page', () => {
         replies(pending);
         renderIt();
         await askedTimes(20);
-        expect(await screen.findByText(STILL_WAITING)).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: STILL_WAITING_H })).toBeInTheDocument();
+        expect(screen.getByText(STILL_WAITING)).toBeInTheDocument();
         await pass(30000);
         expect(asked).toHaveLength(20);
     });
@@ -188,6 +192,54 @@ describe('Registration form return page', () => {
         expect(await screen.findByRole('heading', { name: NOT_FOUND })).toBeInTheDocument();
         await pass(10000);
         expect(asked).toHaveLength(1);
+    });
+
+    // Spec 5.3: the receipt, what happens next and the app.
+    it('shows the receipt, the next steps and the app', async () => {
+        replies(paid); renderIt();
+        await screen.findByRole('heading', { name: "You're in" });
+        expect(screen.getByText('Payment received', { selector: 'p' })).toBeInTheDocument();
+        expect(screen.getByText('Waiting for organiser')).toBeInTheDocument();
+        expect(screen.getByText('kria_1')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'What happens next' })).toBeInTheDocument();
+        expect(screen.getByText('The organiser confirms your entry')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Get the Kria app' })).toBeInTheDocument();
+        expect(screen.getByText('Google Play')).toBeInTheDocument();
+    });
+
+    it('copies the order number', async () => {
+        replies(paid); renderIt();
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        await user.click(await screen.findByRole('button', { name: 'Copy order number' }));
+        expect(await navigator.clipboard.readText()).toBe('kria_1');
+        expect(screen.getByText('Copied')).toBeInTheDocument();
+    });
+
+    // Review focus 4: in-app browsers and older Android can refuse the clipboard.
+    it('keeps the order number on screen when the clipboard is blocked', async () => {
+        replies(paid); renderIt();
+        // After setup: it puts its own clipboard on navigator.
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('blocked'));
+        await user.click(await screen.findByRole('button', { name: 'Copy order number' }));
+        expect(screen.queryByText('Copied')).toBeNull();
+        expect(screen.getByText('kria_1')).toBeInTheDocument();
+    });
+
+    it('spins while checking, and holds still under reduced motion', async () => {
+        mockMotion(false); replies(pending); const first = renderIt();
+        await screen.findByRole('heading', { name: 'Checking your payment' });
+        expect(document.querySelector('animateTransform')).not.toBeNull();
+        first.unmount(); vi.restoreAllMocks();
+        mockMotion(true); replies(pending); renderIt();
+        await screen.findByRole('heading', { name: 'Checking your payment' });
+        expect(document.querySelector('animateTransform')).toBeNull();
+        vi.restoreAllMocks();
+    });
+
+    it('says there is no entry yet when the payment failed', async () => {
+        replies(() => ok({ ...ORDER, status: 'failed' })); renderIt();
+        expect(await screen.findByText("You don't have an entry yet. Try again, or pick another way to pay.")).toBeInTheDocument();
     });
 
     it('keeps checking when it is told to slow down', async () => {
