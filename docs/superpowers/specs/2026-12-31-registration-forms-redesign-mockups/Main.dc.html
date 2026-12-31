@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone, step 1: email</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0D}
+a{color:#C6C6CC}a:hover{color:#F5F5F5}
+input::placeholder{color:#85858D}
+</style>
+</helmet>
+<div style="width: 390px; height: 1160px; box-sizing: border-box; background: #0B0B0D; color: #F5F5F5; font-family: Archivo, system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <header style="height: 56px; flex: none; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1D1D21">
+    <a href="#" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #F5F5F5">
+      <img src="/_blob/89297f83b701cb03e80731e29aece838" alt="" style="width: 30px; height: 26px">
+      <span style="font-stretch: 62%; font-weight: 800; font-size: 26px; line-height: 1">Kria</span>
+    </a>
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #92929A">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      Secure entry
+    </span>
+  </header>
+
+  <main style="flex: 1; box-sizing: border-box; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 16px">
+
+    <section aria-label="What you're entering" style="background: #151518; border: 1px solid #26262B; border-radius: 22px; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{ banner }}" hint-placeholder-val="{{ true }}">
+        <div data-picture-slot style="width: 100%; aspect-ratio: 2 / 1; border-radius: 14px; background: #1D1D21; color: #92929A; font-size: 13px; display: flex; align-items: center; justify-content: center">Tournament banner</div>
+      </sc-if>
+      <div style="padding: 0 6px; display: flex; flex-direction: column; gap: 10px">
+        <div>
+          <p style="margin: 0; font-size: 13px; font-weight: 600; color: #FF7A45">Badminton · Tournament entry</p>
+          <h1 style="margin: 4px 0 0; font-stretch: 62%; font-weight: 800; font-size: 38px; line-height: 0.95; letter-spacing: -0.01em">Kria Winter Open 2027</h1>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p style="margin: 0; font-size: 18px; font-weight: 700">Men's Singles</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #1D1D21; border: 1px solid #2A2A30; color: #C6C6CC">Men</span>
+            <span style="font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #1D1D21; border: 1px solid #2A2A30; color: #C6C6CC">Open age</span>
+            <span style="font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #1D1D21; border: 1px solid #2A2A30; color: #C6C6CC">Singles</span>
+            <span style="font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #1D1D21; border: 1px solid #2A2A30; color: #C6C6CC">Knockout</span>
+          </div>
+        </div>
+        <div style="height: 1px; background: #26262B; margin: 4px 0"></div>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; color: #C6C6CC">
+          <li style="display: flex; gap: 10px; align-items: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92929A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+            Sat 16 to Mon 18 Jan 2027
+          </li>
+          <li style="display: flex; gap: 10px; align-items: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92929A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            Balewadi Sports Complex, Pune
+          </li>
+          <li style="display: flex; flex-direction: column; gap: 8px">
+            <span style="display: flex; gap: 10px; align-items: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92929A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span><b style="color: #F5F5F5; font-weight: 600">12 spots left</b> of 32</span>
+            </span>
+            <span style="display: block; height: 4px; border-radius: 2px; background: #2A2A30; margin-left: 28px"><span style="display: block; width: 62%; height: 4px; border-radius: 2px; background: #FF5A1F"></span></span>
+          </li>
+        </ul>
+        <div style="height: 1px; background: #26262B; margin: 4px 0"></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span style="font-size: 14px; color: #92929A">Entry fee</span>
+          <span style="font-stretch: 62%; font-weight: 800; font-size: 32px; line-height: 1">₹800</span>
+        </div>
+      </div>
+    </section>
+
+    <ol aria-label="Steps" style="list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12.5px; font-weight: 600">
+      <li aria-current="step" style="display: flex; flex-direction: column; gap: 6px; color: #F5F5F5"><span style="height: 4px; border-radius: 2px; background: #FF5A1F"></span>1 · Email</li>
+      <li style="display: flex; flex-direction: column; gap: 6px; color: #92929A"><span style="height: 4px; border-radius: 2px; background: #2A2A30"></span>2 · Code</li>
+      <li style="display: flex; flex-direction: column; gap: 6px; color: #92929A"><span style="height: 4px; border-radius: 2px; background: #2A2A30"></span>3 · Details</li>
+    </ol>
+
+    <form style="background: #151518; border: 1px solid #26262B; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">Start with your email</h2>
+        <p style="margin: 4px 0 0; font-size: 14.5px; color: #C6C6CC">We'll send a 6-digit code to check it's you. No password needed.</p>
+      </div>
+      <label for="m-email" style="display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; color: #C6C6CC">Email
+        <input id="m-email" type="email" placeholder="you@example.com" style="height: 52px; box-sizing: border-box; border-radius: 14px; border: 1px solid #FF5A1F; box-shadow: 0 0 0 4px rgba(255,90,31,0.16); background: #0B0B0D; color: #F5F5F5; font: 16px Archivo, sans-serif; padding: 0 16px; outline: none">
+      </label>
+      <button type="submit" style="height: 52px; border: 0; border-radius: 999px; background: #FF5A1F; color: #0B0B0D; font: 700 16px Archivo, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+        Send code
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+      </button>
+      <p style="margin: 0; display: flex; gap: 8px; font-size: 13px; color: #92929A">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+        Already on Kria? Use the email on your account, so the entry lands there.
+      </p>
+    </form>
+  </main>
+
+  <footer style="flex: none; padding: 28px 20px 32px; display: flex; justify-content: center; gap: 20px; font-size: 13px">
+    <a href="#" style="text-decoration: none">Terms</a>
+    <a href="#" style="text-decoration: none">Privacy</a>
+    <a href="#" style="text-decoration: none">Help</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"banner":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { banner: this.props.banner ?? true };
+  }
+}
+</script>
+</body>
+</html>

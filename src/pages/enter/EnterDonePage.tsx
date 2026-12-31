@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getFormOrder, type OrderStatusView } from '@/api/formEntry';
 import { inr } from '@/site/home/data';
-import { SiteLayout } from '@/site/SiteLayout';
+import { CheckoutLayout } from '@/site/CheckoutLayout';
 import { usePageTitle } from '@/site/usePageTitle';
 
 const EVERY_MS = 3000;
@@ -99,11 +99,9 @@ export default function EnterDonePage() {
     }
 
     return (
-        <SiteLayout>
-            <div className="page">
-                {/* Announced: the result replaces the waiting line without the player doing anything. */}
-                <section className="wrap ph narrow" aria-live="polite">{body}</section>
-            </div>
-        </SiteLayout>
+        <CheckoutLayout secure={false}>
+            {/* Announced: the result replaces the waiting line without the player doing anything. */}
+            <div className="en-page" aria-live="polite">{body}</div>
+        </CheckoutLayout>
     );
 }

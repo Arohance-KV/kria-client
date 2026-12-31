@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organiser drawer: three states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050506}
+a{color:#F4F2EE}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 1640px; height: 940px; box-sizing: border-box; padding: 40px; background: #050506; color: #F4F2EE; font-family: Geist, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px">
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 13px; font-weight: 600; color: #A1A1A8">Before publishing</p>
+    <section role="dialog" aria-label="Registration form" style="flex: 1; display: flex; flex-direction: column; background: #111113; border: 1px solid #232327; border-radius: 14px; overflow: hidden">
+      <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #232327">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Registration form</h2>
+            <span style="font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: #18181B; border: 1px solid #232327; color: #A1A1A8">Not published</span>
+          </div>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #A1A1A8">Men's Singles · ₹800 entry fee</p>
+        </div>
+        <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: #A1A1A8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </header>
+      <div style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 12px; background: #18181B; border: 1px solid #232327">
+          <div aria-hidden="true" style="flex: none; width: 64px; height: 96px; box-sizing: border-box; border-radius: 10px; background: #0A0A0B; border: 1px solid #2A2A30; padding: 8px 7px; display: flex; flex-direction: column; gap: 5px">
+            <span style="height: 18px; border-radius: 4px; background: #1D1D21"></span>
+            <span style="height: 4px; width: 70%; border-radius: 2px; background: #3A3A42"></span>
+            <span style="height: 4px; width: 50%; border-radius: 2px; background: #2A2A30"></span>
+            <span style="height: 10px; border-radius: 3px; background: #1D1D21; margin-top: 4px"></span>
+            <span style="height: 10px; border-radius: 3px; background: #1D1D21"></span>
+            <span style="height: 10px; border-radius: 999px; background: #F97316; margin-top: auto"></span>
+          </div>
+          <div>
+            <p style="margin: 0; font-size: 14px; font-weight: 600">Take paid entries on the web</p>
+            <p style="margin: 2px 0 0; font-size: 13px; color: #A1A1A8">Publish a form where players enter Men's Singles and pay the ₹800 entry fee.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin: 0 0 10px; font-size: 14px; font-weight: 600">How it works</h3>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #A1A1A8">
+            <li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: none; width: 22px; height: 22px; border-radius: 999px; background: #18181B; border: 1px solid #232327; color: #F4F2EE; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">1</span><span style="padding-top: 1px">Share the form's link with players.</span></li>
+            <li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: none; width: 22px; height: 22px; border-radius: 999px; background: #18181B; border: 1px solid #232327; color: #F4F2EE; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">2</span><span style="padding-top: 1px">They confirm their email, fill in their details and pay.</span></li>
+            <li style="display: flex; gap: 10px; align-items: flex-start"><span style="flex: none; width: 22px; height: 22px; border-radius: 999px; background: #18181B; border: 1px solid #232327; color: #F4F2EE; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span><span style="padding-top: 1px">Their entries arrive in Registrations for you to approve.</span></li>
+          </ol>
+        </div>
+
+        <fieldset style="border: 0; margin: 0; padding: 0">
+          <legend style="font-size: 13px; font-weight: 500; color: #A1A1A8; padding: 0; margin-bottom: 6px">Payment gateway</legend>
+          <label style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; background: rgba(249,115,22,0.06); box-shadow: inset 0 0 0 1px rgba(249,115,22,0.55); cursor: pointer">
+            <input type="radio" name="gw-a" checked style="width: 16px; height: 16px; margin: 2px 0 0; accent-color: #F97316">
+            <span><b style="display: block; font-weight: 600">Cashfree</b><span style="font-size: 12.5px; color: #80808A">Players pay the entry fee through this gateway.</span></span>
+          </label>
+        </fieldset>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #232327">
+        <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #232327; background: #18181B; color: #F4F2EE; font: 500 14px Geist, sans-serif">Cancel</button>
+        <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #F97316; color: #0A0A0B; font: 600 14px Geist, sans-serif">Publish form</button>
+      </footer>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 13px; font-weight: 600; color: #A1A1A8">Live</p>
+    <section role="dialog" aria-label="Registration form" style="flex: 1; display: flex; flex-direction: column; background: #111113; border: 1px solid #232327; border-radius: 14px; overflow: hidden">
+      <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #232327">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Registration form</h2>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: rgba(52,211,153,0.10); border: 1px solid rgba(52,211,153,0.30); color: #6EE7B7"><span style="width: 6px; height: 6px; border-radius: 999px; background: #34D399"></span>Live</span>
+          </div>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #A1A1A8">Men's Singles · ₹800 entry fee</p>
+        </div>
+        <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: #A1A1A8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </header>
+      <div style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.22); font-size: 13px; color: #A1A1A8">
+          <span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #34D399; margin-top: 6px"></span>
+          <span><b style="color: #F4F2EE; font-weight: 600">Taking entries.</b> Anyone with the link can enter while registration is open and the category has spots.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 500; color: #A1A1A8">Form link</span>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; background: #0A0A0B; border: 1px solid #232327">
+            <a href="#" style="flex: 1; min-width: 0; font-size: 14px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">kria.club/enter/65f2a9c4e1b0d7</a>
+            <button type="button" style="flex: none; height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: #F97316; color: #0A0A0B; font: 600 13px Geist, sans-serif; display: flex; align-items: center; gap: 6px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+              Copy link
+            </button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px">
+            <a href="#" style="height: 36px; border-radius: 8px; border: 1px solid #232327; background: #18181B; color: #F4F2EE; text-decoration: none; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
+              Open form
+            </a>
+            <a href="#" style="height: 36px; border-radius: 8px; border: 1px solid #232327; background: #18181B; color: #F4F2EE; text-decoration: none; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path></svg>
+              Share on WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <dl style="margin: 0; border-top: 1px solid #232327; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #232327">
+            <dt style="color: #A1A1A8">Payment gateway</dt>
+            <dd style="margin: 0"><label style="position: relative; display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Payment gateway</span><select style="height: 32px; border-radius: 8px; border: 1px solid #232327; background: #0A0A0B; color: #F4F2EE; font: 14px Geist, sans-serif; padding: 0 10px; color-scheme: dark"><option>Cashfree</option></select></label></dd>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #232327">
+            <dt style="color: #A1A1A8">Entry fee</dt>
+            <dd style="margin: 0; text-align: right"><b style="font-weight: 600">₹800</b> <span style="font-size: 12.5px; color: #80808A">· set on the category</span></dd>
+          </div>
+        </dl>
+      </div>
+      <footer style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid #232327">
+        <span style="font-size: 12.5px; color: #80808A">Closing stops new entries.</span>
+        <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #232327; background: #18181B; color: #F4F2EE; font: 500 14px Geist, sans-serif">Close form</button>
+      </footer>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font-size: 13px; font-weight: 600; color: #A1A1A8">Closed</p>
+    <section role="dialog" aria-label="Registration form" style="flex: 1; display: flex; flex-direction: column; background: #111113; border: 1px solid #232327; border-radius: 14px; overflow: hidden">
+      <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #232327">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Registration form</h2>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: #18181B; border: 1px solid #232327; color: #A1A1A8"><span style="width: 6px; height: 6px; border-radius: 999px; background: #80808A"></span>Closed</span>
+          </div>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #A1A1A8">Men's Singles · ₹800 entry fee</p>
+        </div>
+        <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: #A1A1A8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </header>
+      <div style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #18181B; border: 1px solid #232327; font-size: 13px; color: #A1A1A8">
+          <span style="flex: none; width: 8px; height: 8px; border-radius: 999px; background: #80808A; margin-top: 6px"></span>
+          <span><b style="color: #F4F2EE; font-weight: 600">Not taking entries.</b> Players who open the link see that this form isn't taking entries.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 500; color: #A1A1A8">Form link</span>
+          <div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; background: #0A0A0B; border: 1px solid #232327">
+            <span style="flex: 1; min-width: 0; font-size: 14px; color: #A1A1A8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">kria.club/enter/65f2a9c4e1b0d7</span>
+            <button type="button" aria-label="Copy form link" style="flex: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid #232327; background: #18181B; color: #A1A1A8; display: flex; align-items: center; justify-content: center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+          </div>
+          <span style="font-size: 12.5px; color: #80808A">The link stays the same when you reopen the form.</span>
+        </div>
+      </div>
+      <footer style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #232327">
+        <button type="button" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: #F97316; color: #0A0A0B; font: 600 14px Geist, sans-serif">Reopen form</button>
+      </footer>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

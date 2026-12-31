@@ -9,7 +9,7 @@ import {
 } from '@/api/formEntry';
 import { FORMAT, GENDER, matchTypeLabel } from '@/lib/categoryLabels';
 import { inr } from '@/site/home/data';
-import { SiteLayout } from '@/site/SiteLayout';
+import { CheckoutLayout } from '@/site/CheckoutLayout';
 import { usePageTitle } from '@/site/usePageTitle';
 import { openCheckout } from './checkout';
 import { guardianNeeded, normaliseIndianMobile, tooYoung } from './enterView';
@@ -241,10 +241,8 @@ export default function EnterPage() {
     }
 
     return (
-        <SiteLayout>
-            <div className="page">
-                <section className="wrap ph narrow">{body}</section>
-            </div>
-        </SiteLayout>
+        <CheckoutLayout>
+            <div className="en-page">{body}</div>
+        </CheckoutLayout>
     );
 }
