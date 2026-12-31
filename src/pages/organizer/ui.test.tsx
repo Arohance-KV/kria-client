@@ -30,4 +30,11 @@ describe('overlays', () => {
         expect(document.body.style.overflow).toBe('');
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+
+    // The dialog takes its name from the title's heading, so a badge must sit outside it.
+    it('shows a badge beside a drawer title without renaming the dialog', () => {
+        render(<Drawer title="Registration form" badge={<span>Live</span>} onClose={() => {}}><p>body</p></Drawer>);
+        expect(screen.getByRole('dialog', { name: 'Registration form' })).toBeInTheDocument();
+        expect(screen.getByText('Live')).toBeInTheDocument();
+    });
 });

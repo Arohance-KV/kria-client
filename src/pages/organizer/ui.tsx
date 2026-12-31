@@ -224,10 +224,14 @@ function useOverlay(ref: React.RefObject<HTMLElement>, onClose: () => void) {
     }, [ref]);
 }
 
-const OverlayHead = ({ id, title, description, onClose }: { id: string; title: ReactNode; description?: ReactNode; onClose: () => void }) => (
+// The badge sits beside the heading, not in it: the dialog takes its name from the heading.
+const OverlayHead = ({ id, title, badge, description, onClose }: { id: string; title: ReactNode; badge?: ReactNode; description?: ReactNode; onClose: () => void }) => (
     <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
-            <h2 id={id} className="text-base font-semibold text-fg">{title}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+                <h2 id={id} className="text-base font-semibold text-fg">{title}</h2>
+                {badge}
+            </div>
             {description && <p className="mt-0.5 text-[13px] text-fg-muted">{description}</p>}
         </div>
         <button type="button" data-overlay-close aria-label="Close" onClick={onClose}
@@ -237,10 +241,10 @@ const OverlayHead = ({ id, title, description, onClose }: { id: string; title: R
     </header>
 );
 
-type OverlayProps = { title: ReactNode; description?: ReactNode; onClose: () => void; footer?: ReactNode; wide?: boolean; children: ReactNode };
+type OverlayProps = { title: ReactNode; badge?: ReactNode; description?: ReactNode; onClose: () => void; footer?: ReactNode; wide?: boolean; children: ReactNode };
 
 /** Right-hand panel for create/edit forms and detail views. Full width on phones. */
-export const Drawer = ({ title, description, onClose, footer, wide, children }: OverlayProps) => {
+export const Drawer = ({ title, badge, description, onClose, footer, wide, children }: OverlayProps) => {
     const ref = useRef<HTMLDivElement>(null);
     const id = useId();
     useOverlay(ref, onClose);
@@ -249,7 +253,7 @@ export const Drawer = ({ title, description, onClose, footer, wide, children }: 
             <div aria-hidden onClick={onClose} className="absolute inset-0 bg-black/60" />
             <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
                 className={cn('absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-panel shadow-[-24px_0_48px_rgba(0,0,0,0.5)] focus:outline-none', wide ? 'sm:w-[600px]' : 'sm:w-[480px]')}>
-                <OverlayHead id={id} title={title} description={description} onClose={onClose} />
+                <OverlayHead id={id} title={title} badge={badge} description={description} onClose={onClose} />
                 <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
                 {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
             </div>
@@ -259,7 +263,7 @@ export const Drawer = ({ title, description, onClose, footer, wide, children }: 
 };
 
 /** Centered dialog for short decisions and score entry. */
-export const Dialog = ({ title, description, onClose, footer, wide, children }: OverlayProps) => {
+export const Dialog = ({ title, badge, description, onClose, footer, wide, children }: OverlayProps) => {
     const ref = useRef<HTMLDivElement>(null);
     const id = useId();
     useOverlay(ref, onClose);
@@ -268,7 +272,7 @@ export const Dialog = ({ title, description, onClose, footer, wide, children }: 
             <div aria-hidden onClick={onClose} className="absolute inset-0 bg-black/60" />
             <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
                 className={cn('absolute left-1/2 top-[8vh] flex max-h-[84vh] w-[calc(100%-32px)] -translate-x-1/2 flex-col rounded-2xl border border-line bg-panel shadow-[0_24px_64px_rgba(0,0,0,0.6)] focus:outline-none', wide ? 'max-w-[880px]' : 'max-w-[460px]')}>
-                <OverlayHead id={id} title={title} description={description} onClose={onClose} />
+                <OverlayHead id={id} title={title} badge={badge} description={description} onClose={onClose} />
                 <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
                 {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}
             </div>
