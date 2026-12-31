@@ -531,3 +531,25 @@ html:has(.site){scroll-padding-top:80px}
 .site .co-foot a:hover{color:var(--tx)}
 .site .co-foot a:focus-visible,.site .co-head .brand:focus-visible{outline:2px solid var(--or);outline-offset:3px}
 .site .en-page{max-width:560px;margin:0 auto;padding:16px 20px 32px;display:flex;flex-direction:column;gap:16px}
+.site .en-sum{background:var(--s1);border:1px solid var(--l2);border-radius:22px;padding:14px 14px 18px;display:flex;flex-direction:column;gap:14px}
+.site .en-sum-banner{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:14px;background:var(--s2)}
+.site .en-sum-in{padding:0 6px;display:flex;flex-direction:column;gap:10px}
+.site .en-eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--ori)}
+.site .en-title{margin-top:4px;font-size:38px;line-height:.95;overflow-wrap:anywhere}
+.site .en-cat{display:flex;flex-direction:column;gap:8px}
+.site .en-cat-name{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.site .en-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.site .en-chips li,.site .en-chip{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--s2);border:1px solid var(--s3);color:var(--tx2);line-height:1.5}
+.site .en-facts{list-style:none;margin:4px 0 0;padding:14px 0 0;border-top:1px solid var(--l2);display:flex;flex-direction:column;gap:10px;font-size:14.5px;color:var(--tx2)}
+.site .en-facts li,.site .en-spots-line{display:flex;gap:10px;align-items:center}
+.site .en-facts svg{flex:none;color:var(--tx3)}
+.site .en-facts b{color:var(--tx);font-weight:600}
+.site .en-facts .en-spots{flex-direction:column;align-items:stretch;gap:8px}
+.site .en-bar{display:block;height:4px;border-radius:2px;background:var(--s3);margin-left:28px;overflow:hidden}
+.site .en-bar i{display:block;height:100%;border-radius:2px;background:var(--or)}
+.site .en-fee{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:4px;padding-top:14px;border-top:1px solid var(--l2)}
+.site .en-fee span:first-child{font-size:14px;color:var(--tx3)}
+.site .en-fee .d{font-size:32px;line-height:1}
+.site .en-note{display:flex;gap:10px;padding:14px 16px;border-radius:16px;background:var(--s1);border:1px solid var(--l2);font-size:14.5px;color:var(--tx2)}
+.site .en-note svg{flex:none;margin-top:2px;color:var(--ori)}
+.site .en-note p{margin:0}

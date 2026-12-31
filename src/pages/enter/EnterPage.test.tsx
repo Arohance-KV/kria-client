@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -93,9 +93,35 @@ describe('Public registration form', () => {
         expect(await screen.findByRole('heading', { name: 'Monsoon Smash' })).toBeInTheDocument();
         expect(screen.getByText("Women's singles")).toBeInTheDocument();
         expect(screen.getByText('₹600')).toBeInTheDocument();
-        expect(screen.getByText('10 Jan 2027 to 12 Jan 2027')).toBeInTheDocument();
+        expect(screen.getByText('10 to 12 Jan 2027')).toBeInTheDocument();
         expect(screen.getByText('Koramangala Indoor Stadium, Bengaluru')).toBeInTheDocument();
         expect(screen.getByText('5 spots left')).toBeInTheDocument();
+        expect(screen.getByText('Badminton · Tournament entry')).toBeInTheDocument();
+    });
+
+    it('shows the banner, and drops it if it fails to load', async () => {
+        handlers({ form: { ...FORM, tournament: { ...FORM.tournament, bannerImage: 'https://img.test/b.jpg' } } });
+        renderIt();
+        await screen.findByRole('heading', { name: 'Monsoon Smash' });
+        const img = document.querySelector('img[src="https://img.test/b.jpg"]')!;
+        expect(img).toHaveAttribute('alt', '');
+        fireEvent.error(img);
+        expect(document.querySelector('img[src="https://img.test/b.jpg"]')).toBeNull();
+    });
+
+    it('fills the spots bar to the share taken, and says 1 spot', async () => {
+        handlers({ form: { ...FORM, category: { ...FORM.category, spotsLeft: 1 } } });
+        renderIt();
+        expect(await screen.findByText('1 spot left')).toBeInTheDocument();
+        expect(screen.getByText(/of 32/)).toBeInTheDocument();
+        expect(document.querySelector<HTMLElement>('.en-bar i')!.style.width).toBe(`${(31 / 32) * 100}%`);
+    });
+
+    it('shows no spots line without a cap', async () => {
+        handlers({ form: { ...FORM, category: { ...FORM.category, maxRegistrations: undefined, spotsLeft: null } } });
+        renderIt();
+        await screen.findByRole('heading', { name: 'Monsoon Smash' });
+        expect(screen.queryByText(/spots? left/)).toBeNull();
     });
 
     // Spec 6.3.1 / 6.6: the public category's facts, and how doubles entries work.

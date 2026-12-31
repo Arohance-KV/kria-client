@@ -2,17 +2,19 @@
 // give your details, pay the entry fee. No Kria account or login needed.
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Users } from 'lucide-react';
 import { serverMessage } from '@/api/axios';
 import {
     getPublicForm, sendFormCode, startFormOrder, verifyFormCode,
     type Gender, type PublicForm, type SkillLevel, type VerifyResult,
 } from '@/api/formEntry';
-import { FORMAT, GENDER, matchTypeLabel } from '@/lib/categoryLabels';
+import { matchTypeLabel } from '@/lib/categoryLabels';
 import { inr } from '@/site/home/data';
 import { CheckoutLayout } from '@/site/CheckoutLayout';
 import { usePageTitle } from '@/site/usePageTitle';
 import { openCheckout } from './checkout';
 import { guardianNeeded, normaliseIndianMobile, tooYoung } from './enterView';
+import { SummaryCard } from './parts/Summary';
 
 type Step = 'email' | 'code' | 'details' | 'entered';
 
@@ -141,27 +143,16 @@ export default function EnterPage() {
     } else if (!form.open) {
         body = <h1 className="d ph-h">{form.closedReason}</h1>;
     } else {
-        const { tournament, category } = form;
-        const { venue } = tournament;
-        const [start, end] = [day(tournament.startDate), day(tournament.endDate)];
+        const { category } = form;
         // A team league is played in sub-matches, so its own match type says nothing.
         const matchType = category.bracketType === 'team_league' ? '' : matchTypeLabel(category.matchType);
+        const doublesNote = matchType === 'Doubles' && (
+            <div className="en-note"><Users aria-hidden size={18} /><p>Each partner enters and pays on this form; the organiser pairs you.</p></div>
+        );
         body = (
             <>
-                <p className="tag">Tournament entry</p>
-                <h1 className="d ph-h">{tournament.name}</h1>
-                <div className="facts">
-                    <p><b>{category.name}</b></p>
-                    <p>{GENDER[category.gender] ?? category.gender}</p>
-                    {category.ageGroup?.label && <p>{category.ageGroup.label}</p>}
-                    {matchType && <p>{matchType}</p>}
-                    <p>{FORMAT[category.bracketType] ?? category.bracketType}</p>
-                    <p>Entry fee <b>{inr(category.registrationFee)}</b></p>
-                    <p>{start === end ? start : `${start} to ${end}`}</p>
-                    <p>{venue.name}, {venue.city}</p>
-                    {category.spotsLeft !== null && <p>{category.spotsLeft} {category.spotsLeft === 1 ? 'spot' : 'spots'} left</p>}
-                </div>
-                {matchType === 'Doubles' && <p className="muted">Each partner enters and pays on this form; the organiser pairs you.</p>}
+                <SummaryCard form={form} id="en-sum" />
+                {step === 'email' && doublesNote}
 
                 {step === 'email' && (
                     <form className="stepcard" onSubmit={sendCode}>

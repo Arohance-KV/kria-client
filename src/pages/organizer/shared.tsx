@@ -5,7 +5,6 @@ import { format } from 'date-fns';
 import { ChevronDown, LayoutGrid, LifeBuoy, LogOut, LucideIcon, Plus, UserRound } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { sportRegistry } from '@/sports/registry';
 import type { Tournament } from '@/store/slices/tournamentSlice';
 import { cn } from '@/lib/utils';
 
@@ -57,8 +56,7 @@ export const MATCH_STATUS: Record<string, { label: string; tone: Tone; live?: bo
 
 export const sportsOf = (t: Pick<Tournament, 'sport' | 'sports'>) => (t.sports?.length ? t.sports : [t.sport]).filter(Boolean);
 
-export const sportLabel = (key: string) =>
-    sportRegistry.get(key)?.displayName ?? key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+export { sportLabel } from '@/lib/sports';
 
 export const formatRange = (start: string, end: string) => {
     const a = new Date(start), b = new Date(end);
