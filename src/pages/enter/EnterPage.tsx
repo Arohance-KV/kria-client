@@ -2,7 +2,7 @@
 // give your details, pay the entry fee. No Kria account or login needed.
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Info, Mail, Users } from 'lucide-react';
 import { serverMessage } from '@/api/axios';
 import {
     getPublicForm, sendFormCode, startFormOrder, verifyFormCode,
@@ -14,9 +14,11 @@ import { CheckoutLayout } from '@/site/CheckoutLayout';
 import { usePageTitle } from '@/site/usePageTitle';
 import { openCheckout } from './checkout';
 import { guardianNeeded, normaliseIndianMobile, tooYoung } from './enterView';
-import { SummaryCard } from './parts/Summary';
+import { CodeBoxes } from './parts/CodeBoxes';
+import { StepProgress, type FormStep } from './parts/StepProgress';
+import { SummaryCard, SummaryStrip } from './parts/Summary';
 
-type Step = 'email' | 'code' | 'details' | 'entered';
+type Step = FormStep | 'entered';
 
 const TIMED_OUT = 'Your form timed out. Enter your email again.';
 const FAILED = "That didn't work. Check your connection and try again.";
@@ -42,11 +44,17 @@ export default function EnterPage() {
     const running = useRef(false); // the guard itself: two submits can land before `busy` redraws
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+    const [summaryOpen, setSummaryOpen] = useState(false); // the card opened from the strip, phones only
     usePageTitle(form ? `Enter ${form.tournament.name} · Kria` : 'Enter a tournament · Kria');
 
     useEffect(() => {
         getPublicForm(formId).then(setForm, err => setLoadError(serverMessage(err, "Couldn't load this form. Reload the page to try again.")));
     }, [formId]);
+
+    // Back on the email step (Change, or a timed-out form), the card shows in full again.
+    useEffect(() => {
+        if (step === 'email') setSummaryOpen(false);
+    }, [step]);
 
     const field = (key: keyof typeof EMPTY) => ({
         value: details[key],
@@ -149,38 +157,62 @@ export default function EnterPage() {
         const doublesNote = matchType === 'Doubles' && (
             <div className="en-note"><Users aria-hidden size={18} /><p>Each partner enters and pays on this form; the organiser pairs you.</p></div>
         );
+        const stepped = step !== 'email';
         body = (
             <>
-                <SummaryCard form={form} id="en-sum" />
+                {(step === 'code' || step === 'details') && (
+                    <SummaryStrip form={form} today={new Date()} expanded={summaryOpen} onToggle={() => setSummaryOpen(o => !o)} controls="en-sum" />
+                )}
+                <SummaryCard form={form} id="en-sum" collapsed={stepped && !summaryOpen} stepped={stepped} />
+                <div className="en-main">
                 {step === 'email' && doublesNote}
+                {step !== 'entered' && <StepProgress step={step} />}
 
                 {step === 'email' && (
-                    <form className="stepcard" onSubmit={sendCode}>
-                        <label htmlFor="en-email">Email
-                            <input id="en-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
-                        </label>
-                        <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Sending' : 'Send code'}</button>
-                        {errorLine}
-                    </form>
+                    <section className="en-step" aria-labelledby="en-step-h">
+                        <h2 id="en-step-h" className="en-step-h">Start with your email</h2>
+                        <form className="en-step-body" onSubmit={sendCode}>
+                            <p className="en-step-sub">We'll send a 6-digit code to check it's you. No password needed.</p>
+                            <label htmlFor="en-email">Email
+                                <input id="en-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+                            </label>
+                            <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Sending' : <>Send code<ArrowRight aria-hidden size={18} /></>}</button>
+                            {errorLine}
+                            <p className="en-hint"><Info aria-hidden size={16} />Already on Kria? Use the email on your account, so the entry lands there.</p>
+                        </form>
+                    </section>
                 )}
 
                 {step === 'code' && (
-                    <form className="stepcard" onSubmit={verify}>
-                        <p className="muted">We sent a 6-digit code to {email}.</p>
-                        <label htmlFor="en-code">Code
-                            {/* Not maxLength: the browser would cut a pasted " 123 456" short before the spaces are stripped. */}
-                            <input id="en-code" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-                        </label>
-                        <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : 'Continue'}</button>
-                        <button className="lnk" type="button" disabled={busy} onClick={resend}>Send a new code</button>
-                        <button className="lnk" type="button" disabled={busy} onClick={changeEmail}>Use a different email</button>
-                        {notice && <p className="muted" role="status">{notice}</p>}
-                        {errorLine}
-                    </form>
+                    <>
+                        <section className="en-step" aria-labelledby="en-step-h">
+                            <span className="en-step-badge"><Mail aria-hidden size={20} /></span>
+                            <h2 id="en-step-h" className="en-step-h">Check your email</h2>
+                            <form className="en-step-body" onSubmit={verify}>
+                                <p className="en-step-sub">Enter the 6-digit code we sent to <b>{email}</b></p>
+                                <CodeBoxes id="en-code" value={code} onChange={setCode} />
+                                <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : 'Continue'}</button>
+                                <div className="en-code-links">
+                                    <p>Didn't get it? <button className="en-textbtn en-or" type="button" disabled={busy} onClick={resend}>Send a new code</button></p>
+                                    <button className="en-textbtn" type="button" disabled={busy} onClick={changeEmail}><ArrowLeft aria-hidden size={16} />Use a different email</button>
+                                </div>
+                                {notice && <p className="muted" role="status">{notice}</p>}
+                                {errorLine}
+                            </form>
+                        </section>
+                        <p className="en-fine">The code works for 10 minutes. Check your spam folder if it hasn't arrived.</p>
+                    </>
                 )}
 
                 {step === 'details' && (
-                    <form className="stepcard" onSubmit={pay}>
+                    <section className="en-step" aria-labelledby="en-step-h">
+                    <h2 id="en-step-h" className="en-step-h">Your details</h2>
+                    <div className="en-who">
+                        <CircleCheck aria-hidden size={18} />
+                        <span>{email}</span>
+                        <button className="en-textbtn en-or" type="button" disabled={busy} onClick={changeEmail}>Change</button>
+                    </div>
+                    <form className="en-step-body" onSubmit={pay}>
                         <div className="two">
                             <label htmlFor="en-first">First name<input id="en-first" autoComplete="given-name" maxLength={50} required {...field('firstName')} /></label>
                             <label htmlFor="en-last">Last name<input id="en-last" autoComplete="family-name" maxLength={50} required {...field('lastName')} /></label>
@@ -219,6 +251,7 @@ export default function EnterPage() {
                         <button className="btn pri" type="submit" disabled={busy}>{busy ? 'Working' : `Pay ${inr(category.registrationFee)}`}</button>
                         {errorLine}
                     </form>
+                    </section>
                 )}
 
                 {step === 'entered' && (
@@ -227,13 +260,15 @@ export default function EnterPage() {
                         <p className="muted">See its status in the Kria app.</p>
                     </div>
                 )}
+                </div>
             </>
         );
     }
 
     return (
         <CheckoutLayout>
-            <div className="en-page">{body}</div>
+            {/* Two columns on desktop whenever the summary card is on the page. */}
+            <div className={form ? 'en-page en-split' : 'en-page'}>{body}</div>
         </CheckoutLayout>
     );
 }

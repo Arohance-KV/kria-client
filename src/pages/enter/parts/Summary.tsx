@@ -1,11 +1,11 @@
-// What the player is entering: the full summary card. Spec 5.2.1.
+// What the player is entering: the full summary card (spec 5.2.1) and its one-line strip (5.2.2).
 import { useState } from 'react';
-import { CalendarDays, MapPin, Users } from 'lucide-react';
+import { CalendarDays, ChevronDown, MapPin, Trophy, Users } from 'lucide-react';
 import type { PublicForm } from '@/api/formEntry';
 import { FORMAT, GENDER, matchTypeLabel } from '@/lib/categoryLabels';
 import { sportLabel } from '@/lib/sports';
 import { inr } from '@/site/home/data';
-import { dateRange, takenShare } from '../enterView';
+import { dateRange, shortDateRange, takenShare } from '../enterView';
 
 /** The tournament's banner, gone for good if its link is broken. */
 export function Banner({ src, className }: { src?: string; className: string }) {
@@ -14,7 +14,31 @@ export function Banner({ src, className }: { src?: string; className: string }) 
     return <img className={className} src={src} alt="" onError={() => setBroken(true)} />;
 }
 
-export function SummaryCard({ form, id, collapsed = false }: { form: PublicForm; id?: string; collapsed?: boolean }) {
+/** One line in place of the card, from the code step on, on phones. Spec 5.2.2. */
+export function SummaryStrip({ form, today, expanded = false, onToggle, controls }: {
+    form: PublicForm; today: Date; expanded?: boolean; onToggle?: () => void; controls?: string;
+}) {
+    const { tournament, category } = form;
+    const inner = (
+        <>
+            <span className="en-strip-tile">
+                <Trophy aria-hidden size={20} />
+                <Banner className="en-strip-img" src={tournament.bannerImage} />
+            </span>
+            <span className="en-strip-text">
+                <span className="en-strip-name">{category.name}</span>
+                <span className="en-strip-sub">{tournament.name} · {shortDateRange(tournament.startDate, tournament.endDate, today)}</span>
+            </span>
+            <span className="en-strip-fee">{inr(category.registrationFee)}</span>
+            {onToggle && <ChevronDown aria-hidden size={18} className="en-strip-chev" />}
+        </>
+    );
+    return onToggle
+        ? <button type="button" className="en-strip" aria-expanded={expanded} aria-controls={controls} onClick={onToggle}>{inner}</button>
+        : <div className="en-strip">{inner}</div>;
+}
+
+export function SummaryCard({ form, id, collapsed = false, stepped = false }: { form: PublicForm; id?: string; collapsed?: boolean; stepped?: boolean }) {
     const { tournament, category } = form;
     const { venue } = tournament;
     // A team league is played in sub-matches, so its own match type says nothing.
@@ -28,7 +52,7 @@ export function SummaryCard({ form, id, collapsed = false }: { form: PublicForm;
     const max = category.maxRegistrations;
     const share = takenShare(left, max);
     return (
-        <section className="en-sum" id={id} data-collapsed={collapsed || undefined} aria-label="What you're entering">
+        <section className="en-sum" id={id} data-collapsed={collapsed || undefined} data-stepped={stepped || undefined} aria-label="What you're entering">
             <Banner className="en-sum-banner" src={tournament.bannerImage} />
             <div className="en-sum-in">
                 <div>

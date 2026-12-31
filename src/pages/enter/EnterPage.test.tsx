@@ -411,6 +411,59 @@ describe('Public registration form', () => {
         expect(bodies.code).toEqual({ email: 'asha.rao@kria.test' });
     });
 
+    // Spec 5.2.2–5.2.5: the progress list, the summary strip and the code drawn as boxes.
+    const current = () => within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem').find(li => li.getAttribute('aria-current') === 'step');
+    const strip = () => screen.queryByRole('button', { name: /Women's singles/ });
+    const card = () => screen.getByRole('region', { name: "What you're entering" });
+
+    it('marks the current step and titles each step', async () => {
+        handlers(); const user = userEvent.setup(); renderIt();
+        await screen.findByRole('heading', { level: 2, name: 'Start with your email' });
+        expect(current()).toHaveTextContent('Email');
+        await user.type(screen.getByLabelText('Email'), 'asha@kria.test');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        expect(await screen.findByRole('heading', { level: 2, name: 'Check your email' })).toBeInTheDocument();
+        expect(current()).toHaveTextContent('Code');
+        expect(screen.getByText('(done)', { exact: false })).toBeInTheDocument();
+        await user.type(screen.getByLabelText('Code'), '123456');
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(await screen.findByRole('heading', { level: 2, name: 'Your details' })).toBeInTheDocument();
+        expect(current()).toHaveTextContent('Details');
+    });
+
+    it('folds the summary into a strip after the email step', async () => {
+        handlers(); const user = userEvent.setup(); renderIt();
+        await screen.findByLabelText('Email');
+        expect(strip()).toBeNull();
+        expect(card()).not.toHaveAttribute('data-collapsed');
+        await user.type(screen.getByLabelText('Email'), 'asha@kria.test');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        await screen.findByLabelText('Code');
+        expect(strip()).toHaveAttribute('aria-expanded', 'false');
+        expect(card()).toHaveAttribute('data-collapsed', 'true');
+        await user.click(strip()!);
+        expect(strip()).toHaveAttribute('aria-expanded', 'true');
+        expect(card()).not.toHaveAttribute('data-collapsed');
+    });
+
+    it('unfolds the summary again when the player goes back to the email step', async () => {
+        handlers(); const user = userEvent.setup(); renderIt();
+        await toDetails(user);
+        await user.click(await screen.findByRole('button', { name: 'Change' }));
+        expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+        expect(strip()).toBeNull();
+        expect(card()).not.toHaveAttribute('data-collapsed');
+        expect(current()).toHaveTextContent('Email');
+    });
+
+    it('draws the code in six boxes', async () => {
+        handlers(); const user = userEvent.setup(); renderIt();
+        await user.type(await screen.findByLabelText('Email'), 'asha@kria.test');
+        await user.click(screen.getByRole('button', { name: 'Send code' }));
+        await user.type(await screen.findByLabelText('Code'), '481');
+        expect([...document.querySelectorAll('.en-code-box')].map(b => b.textContent)).toEqual(['4', '8', '1', '', '', '']);
+    });
+
     it('keeps only the digits of a pasted code', async () => {
         handlers();
         const user = userEvent.setup();
