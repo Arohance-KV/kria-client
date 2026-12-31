@@ -73,12 +73,12 @@ async function fillNames(user: User, phone = '+91 98765 43210') {
     await user.type(await screen.findByLabelText('First name'), 'Asha');
     await user.type(screen.getByLabelText('Last name'), 'Rao');
     await user.type(screen.getByLabelText('Mobile number'), phone);
-    await user.selectOptions(screen.getByLabelText('Skill level'), 'advanced');
+    await user.click(screen.getByRole('radio', { name: 'Advanced' }));
 }
 
 async function fillBirth(user: User, dob: string) {
     await user.type(screen.getByLabelText('Date of birth'), dob);
-    await user.selectOptions(screen.getByLabelText('Gender'), 'female');
+    await user.click(screen.getByRole('radio', { name: 'Female' }));
 }
 
 const yearsAgo = (years: number) => `${new Date().getFullYear() - years}-01-01`;
@@ -314,9 +314,9 @@ describe('Public registration form', () => {
         expect(screen.getByText('Female')).toBeInTheDocument();
         expect(screen.getByText('Change these in the Kria app')).toBeInTheDocument();
         expect(screen.queryByLabelText('Date of birth')).toBeNull();
-        expect(screen.queryByLabelText('Gender')).toBeNull();
+        expect(screen.queryByRole('group', { name: 'Gender' })).toBeNull();
 
-        await user.selectOptions(screen.getByLabelText('Skill level'), 'beginner');
+        await user.click(screen.getByRole('radio', { name: 'Beginner' }));
         await pay(user);
         await screen.findByText('at /enter/f1/done?order_id=kria_1');
         expect(bodies.order).toEqual({ formToken: 'token-2', firstName: 'Meera', lastName: 'Shah', phone: '9123456780', skillLevel: 'beginner' });
@@ -331,11 +331,37 @@ describe('Public registration form', () => {
         expect(screen.queryByText('Change these in the Kria app')).toBeNull();
         await user.type(screen.getByLabelText('Last name'), 'Shah');
         await user.type(screen.getByLabelText('Mobile number'), '9123456780');
-        await user.selectOptions(screen.getByLabelText('Skill level'), 'professional');
+        await user.click(screen.getByRole('radio', { name: 'Professional' }));
         await fillBirth(user, '2000-01-01');
         await pay(user);
         await screen.findByText('at /enter/f1/done?order_id=kria_1');
         expect(bodies.order).toMatchObject({ dateOfBirth: '2000-01-01', gender: 'female' });
+    });
+
+    it('has one Pay button and names the gateway', async () => {
+        handlers(); const user = userEvent.setup(); renderIt();
+        await toDetails(user);
+        await screen.findByLabelText('First name');
+        expect(screen.getAllByRole('button', { name: /^Pay / })).toHaveLength(1);
+        expect(screen.getByText('Secure payment by Cashfree')).toBeInTheDocument();
+        expect(screen.getByText('+91')).toBeInTheDocument();
+        expect(screen.getByText('Kria is for players 13 and over.')).toBeInTheDocument();
+    });
+
+    // Review focus 3: the date of birth is read-only, yet the tick is still asked for and sent.
+    it('asks a 15-year-old account holder for the guardian tick under a read-only date of birth', async () => {
+        handlers({ verified: { formToken: 'token-5', alreadyEntered: false,
+            account: { firstName: 'Meera', lastName: 'Shah', phone: '9123456780', dateOfBirth: yearsAgo(15), gender: 'female' } } });
+        const user = userEvent.setup(); renderIt();
+        await toDetails(user);
+        expect(await screen.findByText('Change these in the Kria app')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Date of birth')).toBeNull();
+        await user.click(screen.getByRole('radio', { name: 'Beginner' }));
+        await user.click(screen.getByRole('checkbox', { name: /My parent or guardian agrees/ }));
+        await pay(user);
+        await screen.findByText('at /enter/f1/done?order_id=kria_1');
+        expect(bodies.order).toMatchObject({ guardianConsent: true });
+        expect(bodies.order).not.toHaveProperty('dateOfBirth');
     });
 
     const ENTERED = 'You already have an entry in this category.';
